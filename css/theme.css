@@ -591,3 +591,57 @@ a.brand:hover, a.brand:focus-visible { transform: scale(1.04); border-color: var
 
 /* ---------- Småmeldinger på hovedskjermen ---------- */
 .feed .item { background: var(--ink); color: var(--cream); box-shadow: none; }
+
+/* ---------- Bokstavspill ---------- */
+.bk-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; padding: 10px; }
+.bk-word { display: flex; gap: 6px; }
+.bk-tile {
+  width: clamp(34px, 3.6vw, 64px); height: clamp(44px, 4.6vw, 80px); border-radius: 8px;
+  background: var(--paper); box-shadow: inset 0 -4px 0 rgba(31, 27, 22, .12); display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.6vw, 2.8rem); color: var(--ink);
+  border: 0; padding: 0;
+}
+.bk-tile.open { background: var(--blue); color: white; box-shadow: none; animation: winner-pop .35s ease-out; }
+button.bk-tile { cursor: pointer; }
+button.bk-tile:active { transform: scale(.92); }
+.bk-board.small { gap: 8px 14px; padding: 4px 0; }
+.bk-board.small .bk-word { gap: 3px; }
+.bk-board.small .bk-tile { width: 26px; height: 34px; font-size: 1.05rem; border-radius: 5px; }
+.bk-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bk-team { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--paper); border: 2px solid transparent; border-left: 8px solid var(--c); flex-wrap: wrap; }
+.bk-team.turn { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--paper)); box-shadow: none; }
+.bk-team .team-info b { color: var(--ink); }
+.bk-wins { margin-left: auto; font-family: var(--font-display); font-size: 2em; font-weight: 800; }
+.bk-turn { flex-basis: 100%; font-weight: 800; color: var(--ink); }
+.bk-myteam { --c: var(--ink); }
+.bk-myteam b { color: var(--c); }
+@media (max-width: 760px) { .bk-teams { grid-template-columns: 1fr; } }
+
+/* ---------- Lobby: «Bli med» og «Velg spill» på samme høyde, start i spillerfeltet ---------- */
+.join-card { align-items: flex-start; }
+.join-card .join-text { padding-top: 0; }
+.lobby-right > .pick-head, .join-card .eyebrow { margin-top: 0; }
+.pick-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pick-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.pick-head-side .sort-select { width: auto; margin: 0; padding: 6px 10px; font-size: .9em; }
+.controls:empty { display: none; }
+.players-card .start-in-card { width: 100%; flex: none; min-height: 56px; font-size: 1.25em; }
+
+/* i-knappen, minuttene og Test på én linje */
+.pick-side { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+.pick-side .minutes { white-space: nowrap; }
+
+/* Rating */
+.rating-num { display: inline-block; margin-left: 6px; font-size: .78em; font-weight: 800; color: var(--orange); white-space: nowrap; vertical-align: 1px; }
+.rate-box { margin-top: 14px; text-align: center; }
+.rate-box p { margin: 0 0 6px; }
+.stars { display: flex; justify-content: center; gap: 6px; }
+.star { width: 48px; height: 48px; padding: 0; border-radius: 12px; font-size: 1.7em; line-height: 1; background: var(--sand); color: rgba(31, 27, 22, .3); border: 0; box-shadow: none; }
+.star.on { color: var(--ink); background: var(--yellow); }
+.star:hover { color: var(--ink); }
+.info-box .rate-box { text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+.info-box .stars { justify-content: flex-start; }
+@media (max-width: 760px) {
+  .pick-side { flex-wrap: wrap; justify-content: flex-end; }
+}
+.players-card .start-in-card { background: var(--red); }

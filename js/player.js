@@ -575,14 +575,23 @@
         const w = view.winners || [];
         const iWon = w.includes(view.me.name);
         const head = iWon ? "Du vant! 🏆" : w.length ? `🏆 ${w.map(esc).join(" og ")} vant` : `${esc(view.round.title)} er ferdig`;
-        return waiting(head, `${esc(view.round.title)} er ferdig. Du har ${view.me.score} poeng.`);
+        return waiting(head, `${esc(view.round.title)} er ferdig. Du har ${view.me.score} poeng.`) + rateBox();
       }
       case "results": {
         const r = view.results;
-        return waiting(r.place === 1 ? "Du vant! 🏆" : `Du ble nr. ${r.place} av ${r.total}`, `Vinner: ${esc(r.winner)} · Du endte på ${view.me.score} poeng.`);
+        return waiting(r.place === 1 ? "Du vant! 🏆" : `Du ble nr. ${r.place} av ${r.total}`, `Vinner: ${esc(r.winner)} · Du endte på ${view.me.score} poeng.`) + (view.round ? rateBox() : "");
       }
     }
     return "";
+  }
+
+  // Rate spillet som nettopp er ferdig (1–5 stjerner). Kan endres.
+  function rateBox() {
+    const mine = view.myRating || 0;
+    const stars = [1, 2, 3, 4, 5].map(n =>
+      `<button class="star ${n <= mine ? "on" : ""}" data-send="${attr({ type: "rate", data: { stars: n } })}" aria-label="${n} stjerner">★</button>`).join("");
+    return `<div class="rate-box"><p>Hva synes du om <b>${esc(view.round.title)}</b>?</p><div class="stars">${stars}</div>
+      ${mine ? `<p class="muted">Takk! Du ga ${mine} av 5.</p>` : ""}</div>`;
   }
 
   function amountForm(id, kind, max, current, label) {
@@ -682,7 +691,8 @@
       ballabyrint: roundBallabyrint,
       lyd: roundLyd,
       bombe: roundBombe,
-      rodtlys: roundRodtlys
+      rodtlys: roundRodtlys,
+      bokstav: roundBokstav
     }[g.type];
     return fn ? roundHeader() + fn(g) : "";
   }
@@ -691,7 +701,7 @@
   function textForm(id, action, field, placeholder, label, opts = {}) {
     return `<div class="panel col">
       ${label ? `<label for="${id}" class="big">${label}</label>` : ""}
-      <input id="${id}" ${opts.number ? `inputmode="decimal"` : ""} autocomplete="off" autocapitalize="off" maxlength="40" placeholder="${esc(placeholder)}" ${opts.disabled ? "disabled" : ""} />
+      <input id="${id}" ${opts.number ? `inputmode="decimal"` : ""} autocomplete="off" autocapitalize="off" maxlength="${opts.maxlength || 40}" placeholder="${esc(placeholder)}" ${opts.disabled ? "disabled" : ""} />
       <button class="huge-btn" data-ui="sendText" data-input="${id}" data-action="${action}" data-field="${field}" ${opts.keep ? `data-keep="1"` : ""} ${opts.disabled ? "disabled" : ""}>${opts.button || "Send"}</button>
     </div>`;
   }
@@ -1521,6 +1531,43 @@
     const bomb = document.querySelector("[data-heat-live]");
     if (bomb) bomb.dataset.heatLive = g.heat;
   });
+
+  // Bokstavspill: åpne ruter når det er lagets tur, og gjett hele frasen når som helst
+  function bokstavBoard(g, clickable) {
+    let i = 0;
+    return `<div class="bk-board small">${g.board.map(word => `<div class="bk-word">${word.map(ch => {
+      const index = i++;
+      if (ch) return `<span class="bk-tile open">${esc(ch)}</span>`;
+      return clickable ? `<button class="bk-tile" data-send="${attr({ type: "round", data: { action: "open", index } })}"></button>` : `<span class="bk-tile"></span>`;
+    }).join("")}</div>`).join("")}</div>`;
+  }
+
+  let bokstavRedraw = null;
+  function roundBokstav(g) {
+    if (g.step === "skip") return waiting("For få spillere");
+    const team = g.myTeam ? `<p class="center bk-myteam" style="--c:${g.myTeam.color}"><span class="team-dot"></span> Du er på lag <b>${esc(g.myTeam.name)}</b></p>` : "";
+    const head = `<p class="muted center">Bokstavspill · frase ${g.phraseNo} av ${g.phrases}</p>${team}`;
+    if (g.step === "done") {
+      const best = Math.max(...g.teams.map(t => t.wins));
+      const winners = g.teams.filter(t => t.wins === best && best > 0);
+      const won = winners.some(t => g.myTeam && t.name === g.myTeam.name);
+      return head + waiting(won ? "Laget ditt vant! 🏆" : winners.length ? `🏆 Lag ${winners.map(t => esc(t.name)).join(" og ")} vant` : "Ingen vant", g.teams.map(t => `${esc(t.name)}: ${t.wins}`).join(" · "));
+    }
+    if (g.step === "reveal") {
+      const w = g.winner;
+      const mine = w && g.myTeam && w.team === g.myTeam.name;
+      return head + bokstavBoard(g, false) + waiting(w ? (mine ? "Laget ditt tok frasen! 🎉" : `Lag ${esc(w.team)} tok frasen`) : "Ingen gjettet", `«${esc(g.phrase)}»${w ? ` · ${esc(w.solver)} gjettet · +${w.points}` : ""}`);
+    }
+    const turn = g.teams.find(t => t.turn);
+    const status = g.myTurn
+      ? `<p class="center big good-text">Din tur! Trykk på en hvit rute. ${countdown(g.turnEndsAt)}</p>`
+      : `<p class="center muted">Lag ${esc(turn ? turn.name : "")} velger rute … ${countdown(g.turnEndsAt)}</p>`;
+    const locked = g.lockedUntil > GS.now();
+    if (locked && !bokstavRedraw) bokstavRedraw = setTimeout(() => { bokstavRedraw = null; draw(); }, g.lockedUntil - GS.now() + 100);
+    return head + status + bokstavBoard(g, g.myTurn) +
+      (locked ? `<p class="center bad-text">Feil! Vent ${countdown(g.lockedUntil)} s</p>` : "") +
+      textForm("bokstav-input", "guess", "phrase", "Skriv hele frasen", "Vet du frasen?", { button: "Gjett", maxlength: 80, disabled: locked });
+  }
 
   // Rødt lys: hold inne for å gå. Mobilen viser ikke vakten – se på skjermen!
   function roundRodtlys(g) {
