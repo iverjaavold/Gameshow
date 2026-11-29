@@ -1182,6 +1182,11 @@ class Game {
 
   changed() {
     this.lastActivity = Date.now();
+    this.refresh();
+  }
+
+  // Sender ny tilstand til alle uten å regne det som aktivitet (f.eks. når noen i et annet spill rater)
+  refresh() {
     if (this.broadcastQueued) return;
     this.broadcastQueued = true;
     setImmediate(() => {

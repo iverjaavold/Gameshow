@@ -56,8 +56,9 @@ så hele spillet kan testes av én person. Bots kan fjernes med ✕ før spillet
 
 Trykk **ⓘ** ved et spill for å lese forklaringen og rate spillet (1–5 stjerner). Spillerne kan rate hvert spill
 på mobilen når det er ferdig. Snittet står som et lite tall ved navnet, og listen kan sorteres etter A–Å, tid eller
-høyest rating. Ratingene lagres i `ratings.json` (eller filen i miljøvariabelen `RATINGS_FILE`). Som tilbakemeldingene
-forsvinner filen ved ny deploy på Render uten disk.
+høyest rating. Snittet er felles for alle spill på serveren, og når noen rater, oppdateres snittet med en gang
+hos alle som har et spill åpent. Uten oppsett lagres ratingene i `ratings.json` (eller filen i `RATINGS_FILE`), og den
+forsvinner når Render starter på nytt. Se «Varig lagring av rating» under for å beholde dem.
 
 Over spillisten i lobbyen (og i «Velg spill videre») finnes bare «Velg alle», «Fjern alle», «Lagre oppsett»
 og (når noe er lagret) en liste over lagrede oppsett. Spillerfeltet viser bare figurene med navn, og de blir
@@ -194,3 +195,19 @@ Når du pusher endringer til repoet, publiserer Render den nye versjonen automat
 
 Merk: gratisplanen på Render sovner etter en stund uten trafikk, og en omstart sletter pågående spill.
 Åpne siden noen minutter før dere starter, og ikke push nye versjoner midt i et spill.
+
+## Varig lagring av rating
+
+Render sin gratisplan sletter filer hver gang serveren starter på nytt (ny deploy, eller når den sovner).
+For at ratingene skal bli liggende, lagrer serveren dem i en GitHub Gist når to miljøvariabler er satt:
+
+1. Lag en gist på https://gist.github.com med en fil som heter `ratings.json` og innholdet `{}`.
+   Den kan være «secret». Kopier ID-en fra adressen (det lange tallet/bokstavene til slutt i lenken).
+2. Lag en token på https://github.com/settings/tokens (classic) med bare tilgangen **gist** kryss av.
+3. I Render: åpne tjenesten `gameshow` → **Environment** og legg til
+   - `GIST_ID` = ID-en fra punkt 1
+   - `GITHUB_TOKEN` = tokenet fra punkt 2
+4. Lagre. Render starter på nytt, og i loggen står det «Rating: lastet fra GitHub Gist.»
+
+Ratingene lagres et par sekunder etter hver stemme, og også når Render stopper serveren.
+
