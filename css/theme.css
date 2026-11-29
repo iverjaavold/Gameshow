@@ -645,3 +645,137 @@ button.bk-tile:active { transform: scale(.92); }
   .pick-side { flex-wrap: wrap; justify-content: flex-end; }
 }
 .players-card .start-in-card { background: var(--red); }
+
+/* =====================================================================
+   Designløft: færre hvite flater, mer flate fargeblokker som i plakatene.
+   Regler: gul, rosa og oransje får mørk tekst. Blå, rød og grønn får hvit tekst.
+   ===================================================================== */
+:root {
+  --cream: #f3e7cf;
+  --paper: #f8efdc;   /* bare for felt man skriver i og overlegg */
+  --sand: #e8d6b0;
+  --tan: #ead9b4;     /* standardkort */
+  --blue-2: #3767d6;  /* rader inne i blå blokker */
+  --surface: var(--tan);
+}
+html, body { background: var(--cream); }
+
+/* Standardkort og paneler: varm sandfarge, ikke hvit */
+.panel, .card { background: var(--tan); }
+input, select, textarea { background: var(--paper); border-color: transparent; }
+input:focus, select:focus, textarea:focus { background: var(--paper); border-color: var(--ink); }
+button.secondary, .btn-link.secondary { background: var(--sand); }
+button.secondary:hover:not(:disabled) { background: #dcc69a; }
+
+/* Bølgekant brukt som dekor */
+.wave-top { position: relative; }
+
+/* ---------- Forsiden ---------- */
+.landing-card { background: transparent; padding: 64px 0 24px; border-radius: 0; overflow: visible; }
+.landing-card::before { top: 0; border-radius: 0; }
+.landing-card h1 { font-size: clamp(3.4rem, 13vw, 7.5rem); letter-spacing: -.01em; }
+.landing-subtitle { margin-top: 8px; }
+.landing-actions { background: var(--yellow); border-radius: 26px; padding: 24px; margin-top: 32px; }
+.landing-actions label.muted { color: var(--ink); font-weight: 800; }
+.landing-actions .code-input { background: var(--cream); }
+.landing-divider { margin: 22px 0 18px; }
+#host-button { background: var(--blue); color: white; width: 100%; padding: 16px; }
+#host-play-button { background: var(--ink); color: var(--cream); width: 100%; padding: 16px; }
+
+/* ---------- Hovedskjermen ---------- */
+a.brand { background: transparent; padding-left: 0; }
+.board {
+  background: var(--ink);
+  position: relative;
+  overflow: visible;
+}
+.board::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -11px; height: 12px;
+  background: var(--ink);
+  -webkit-mask: var(--wave) bottom / 40px 12px repeat-x; mask: var(--wave) bottom / 40px 12px repeat-x;
+  transform: scaleY(-1);
+}
+.board .name { color: var(--cream); }
+
+/* Lobby: tre store fargeblokker */
+.players-card { background: var(--pink); }
+.players-card .add-bot { background: var(--cream); }
+.lobby-fig, .lobby-figs .lobby-fig { background: rgba(255, 255, 255, .35); }
+.lobby-empty { color: var(--ink); }
+.lobby-right { background: var(--blue); color: white; }
+.lobby-right .eyebrow, .lobby-right h2 { color: white; }
+.lobby-right .muted, .lobby-right .pick-main small, .lobby-right .minutes { color: rgba(255, 255, 255, .78); }
+.lobby-right .pick-scroll h3 { color: var(--yellow); }
+.lobby-right .game-pick { background: rgba(255, 255, 255, .1); opacity: .55; }
+.lobby-right .game-pick.on { background: var(--blue-2); opacity: 1; }
+.lobby-right .game-pick input { accent-color: var(--yellow); }
+.lobby-right .badges .badge { background: rgba(255, 255, 255, .18); color: white; }
+.lobby-right .badges .badge.team { background: var(--yellow); color: var(--ink); }
+.lobby-right .badges .badge.warn { background: var(--red); color: white; }
+.lobby-right button.secondary, .lobby-right .chip { background: var(--cream); color: var(--ink); }
+.lobby-right .chip.active { background: var(--yellow); color: var(--ink); }
+.lobby-right .sort-select { background: var(--cream); }
+.lobby-right .info-btn { background: transparent; color: white; border: 2px solid rgba(255, 255, 255, .55); }
+.lobby-right .rating-num { color: var(--yellow); }
+.lobby-right .pick-scroll { scrollbar-color: rgba(255, 255, 255, .35) transparent; }
+.display-games span { background: var(--blue-2); color: white; }
+.host-note { background: var(--tan); }
+
+/* Spillvelgeren i overlegg («Velg spill videre») og infoboksen */
+.planner-panel, .info-box { background: var(--cream); }
+.planner-panel .game-pick { background: var(--tan); }
+.info-box .rules li { background: var(--tan); }
+
+/* Intro: reglene som fargeblokker */
+.hero .rules li { border-left: 0; background: var(--yellow); color: var(--ink); font-weight: 600; }
+.hero .rules li:nth-child(4n+2) { background: var(--pink); }
+.hero .rules li:nth-child(4n+3) { background: var(--green); color: white; }
+.hero .rules li:nth-child(4n+4) { background: var(--orange); color: var(--ink); }
+.plan-strip span { background: var(--tan); }
+
+/* Vanlige blokker i rundene */
+.team { background: var(--tan); border-color: transparent; }
+.team.active { background: var(--yellow); border-color: transparent; }
+.vault .slot-box { background: var(--tan); border-color: transparent; }
+.animal-list span { background: var(--yellow); border: 0; }
+.bal-score, .bomb-row { background: var(--tan); }
+.team-row, .bk-team { background: var(--tan); }
+.auction-facts > div { background: var(--tan); border: 0; }
+.zoom-frame, .tegn-board { border-color: var(--ink); }
+
+/* ---------- Mobilen ---------- */
+.p-top { background: var(--blue); color: white; }
+.p-top .who b { color: white; }
+.p-top button.secondary { background: var(--blue-2); color: white; }
+.p-main h1 { color: var(--ink); }
+#join { background: var(--pink); }
+#join label, #join h2 { color: var(--ink); }
+#join .muted { color: rgba(31, 27, 22, .75); }
+#join button.secondary { background: rgba(255, 255, 255, .45); }
+#join button[type=submit] { background: var(--ink); color: var(--cream); }
+.waiting { background: var(--yellow); }
+.waiting h1 { color: var(--ink); }
+.waiting .muted { color: rgba(31, 27, 22, .75); }
+.waiting .big-number { color: var(--ink); }
+.p-tag { background: var(--red); color: white; }
+.p-rules li { border: 0; background: var(--yellow); }
+.p-rules li:nth-child(4n+2) { background: var(--pink); }
+.p-rules li:nth-child(4n+3) { background: var(--green); color: white; }
+.p-rules li:nth-child(4n+4) { background: var(--orange); }
+.p-rules li::before { content: none; }
+.p-mate { background: var(--tan); border: 0; }
+.p-progress { background: var(--sand); }
+.react-pad { background: var(--tan); border-color: rgba(31, 27, 22, .25); }
+.tilt-pad { background: var(--tan); border-color: transparent; }
+.chip-list span { background: var(--tan); border: 0; }
+.overlay { background: var(--cream); }
+.p-main .panel { background: var(--tan); }
+.join-card { background: var(--yellow); }
+.join-card button.secondary, .join-card .btn-link.secondary { background: var(--cream); }
+.choice-row .swatch { box-shadow: inset 0 0 0 2px rgba(31, 27, 22, .18); }
+#join .choice-row button.secondary { background: rgba(255, 255, 255, .4); }
+.vault .slots .slot-box:nth-child(4n+1) { background: var(--yellow); }
+.vault .slots .slot-box:nth-child(4n+2) { background: var(--pink); }
+.vault .slots .slot-box:nth-child(4n+3) { background: var(--orange); }
+.vault .slots .slot-box:nth-child(4n+4) { background: var(--green); color: white; }
+.vault .slots .slot-box .rule { color: inherit; opacity: .8; }
