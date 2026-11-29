@@ -1173,7 +1173,7 @@
 
   // ---------- Nye minispill ----------
 
-  const SEQ_COLORS = ["#e2302a", "#2054c8", "#17954a", "#f7bd1d"];
+  const SEQ_COLORS = ["#ff6347", "#00bfff", "#ffd700", "#ff69b4"];
 
   function guessFigs(players) {
     return `<div class="row" style="justify-content:center;gap:14px">${players.map(p => `<div class="col zoom-player" style="align-items:center;gap:2px">

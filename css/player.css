@@ -90,7 +90,7 @@ body.player {
   padding: 12px 16px;
   border-radius: 14px;
   font-weight: 700;
-  box-shadow: 0 8px 24px rgba(31, 27, 22, .2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
   animation: toastIn .3s ease-out;
 }
 .toast.error { background: var(--bad); color: white; }
@@ -138,11 +138,11 @@ body.player {
   font-weight: 900;
   color: white;
   background: var(--red);
-  box-shadow: 0 12px 0 #9c1d18;
+  box-shadow: 0 12px 0 #b8371f;
 }
-.buzzer.good { background: var(--green); box-shadow: 0 12px 0 #0d5f2e; color: white; }
-.buzzer:active { transform: translateY(8px); box-shadow: 0 4px 0 #9c1d18; }
-.buzzer.good:active { box-shadow: 0 4px 0 #0d5f2e; }
+.buzzer.good { background: var(--green); box-shadow: 0 12px 0 #159a6a; color: white; }
+.buzzer:active { transform: translateY(8px); box-shadow: 0 4px 0 #b8371f; }
+.buzzer.good:active { box-shadow: 0 4px 0 #159a6a; }
 
 .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip-list span { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 800; }
@@ -153,7 +153,7 @@ body.player {
   margin-top: 10px;
   min-height: 42vh;
   border-radius: 24px;
-  background: rgba(31, 27, 22, .08);
+  background: rgba(255, 255, 255, .08);
   border: 3px dashed var(--line);
   display: grid;
   place-items: center;
@@ -163,7 +163,7 @@ body.player {
   user-select: none;
   touch-action: none;
 }
-.react-pad:active { background: rgba(31, 27, 22, .18); }
+.react-pad:active { background: rgba(255, 255, 255, .18); }
 .player .f1-light { width: 44px; height: 44px; }
 .player .f1-lights { gap: 8px; padding: 12px; }
 
@@ -174,7 +174,7 @@ select { font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px sol
 .secret-word { text-align: center; font-size: 2.4rem; font-weight: 900; color: var(--accent); background: var(--panel); border-radius: 18px; padding: 18px; margin: 12px 0; }
 .tegn-canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; background: white; touch-action: none; }
 .tegn-tools { justify-content: center; margin-top: 10px; }
-.tegn-color { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid rgba(31, 27, 22, .4); }
+.tegn-color { width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .4); }
 .tegn-color.selected { outline: 4px solid white; outline-offset: 2px; }
 
 .seq-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
@@ -182,11 +182,11 @@ select { font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px sol
 .seq-btn:active { filter: brightness(1.4); }
 
 .maze-phone { width: min(92vw, 420px); margin: 10px auto; background: var(--paper); border-radius: 14px; padding: 8px; transition: background .2s; }
-.maze-phone.bump { background: #fbd9d6; }
+.maze-phone.bump { background: rgba(255, 99, 71, .2); }
 .bad-text { color: var(--bad); font-weight: 900; font-size: 1.4em; }
 
 .bal-canvas { display: block; width: min(92vw, 420px); aspect-ratio: 1; margin: 10px auto; border-radius: 50%; touch-action: none; }
-.tilt-pad { position: relative; width: min(80vw, 300px); aspect-ratio: 1; margin: 14px auto; border-radius: 50%; background: rgba(31, 27, 22, .06); border: 3px solid var(--line); touch-action: none; }
+.tilt-pad { position: relative; width: min(80vw, 300px); aspect-ratio: 1; margin: 14px auto; border-radius: 50%; background: rgba(255, 255, 255, .06); border: 3px solid var(--line); touch-action: none; }
 .tilt-meter { position: absolute; left: 50%; top: 50%; width: 22%; height: 22%; margin: -11% 0 0 -11%; border-radius: 50%; background: var(--yellow); }
 
 .calib-steps { margin: 18px 0; gap: 14px; text-align: center; font-weight: 800; font-size: 1.1em; }
@@ -203,6 +203,6 @@ select { font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px sol
 
 /* ---------- Rødt lys ---------- */
 .rl-hold { display: block; width: min(80vw, 320px); aspect-ratio: 1; margin: 18px auto; border-radius: 50%; font-size: 1.5rem; font-weight: 900;
-  background: var(--green); color: white; box-shadow: 0 12px 0 #0d5f2e;
+  background: var(--green); color: white; box-shadow: 0 12px 0 #159a6a;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.rl-hold.held { transform: translateY(8px); box-shadow: 0 4px 0 #0d5f2e; filter: brightness(1.1); }
+.rl-hold.held { transform: translateY(8px); box-shadow: 0 4px 0 #159a6a; filter: brightness(1.1); }

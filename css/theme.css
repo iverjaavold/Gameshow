@@ -1,405 +1,807 @@
 /*
-  Designlag oppå base.css, game.css, host.css og player.css.
-  Stil: lyst kremhvitt papir, flate og sterke farger (gul, rød, blå, grønn, rosa, oransje),
-  ingen gradienter eller glød. Mørk tekst på lys bakgrunn, så alt er lett å lese.
-  Lastes sist på alle sidene.
+  GAMESHOW – designsystem
+  Lastes sist på alle sidene, oppå base.css, game.css, host.css og player.css.
+
+  IDÉ
+  En kveldssending: en dyp lilla TV-scene der fem sterke farger lyser opp.
+  Hver farge har én fast jobb, så skjermen alltid «leses» likt:
+
+    Gul    #FFD700  Hovedhandling og fremheving (knapper, poeng, kode, titler)
+    Tomat  #FF6347  Varsel, tid som renner ut, fjern/avslutt, buzzer
+    Lilla  #8A2BE2  Merkevaren: scenen, flatene, 3D-skyggen i titlene
+    Cyan   #00BFFF  Informasjon, fremdrift, test
+    Rosa   #FF69B4  Etiketter og små aksenter (overskrifter over seksjoner)
+
+  Mint (#2EE6A0) er en ren funksjonsfarge for «riktig / grønt lys», siden flere spill trenger rødt/grønt.
+
+  MOTIV
+  - Fargestripen (de fem fargene side om side) markerer kanter: toppen, scenen og forsiden.
+  - Showskrift (Titan One) bare for logo, store titler og tall. Inter for alt man leser.
+  - Én skyggefamilie: knapper har en mørkere kant nederst og et lys øverst, kort svever over scenen.
 */
 
+/* =========================================================
+   1. Fargetokens
+   ========================================================= */
 :root {
-  /* Fargepaletten */
-  --cream: #f7efdf;
-  --paper: #fffaf0;
-  --sand: #efe4cd;
-  --ink: #1f1b16;
-  --yellow: #f7bd1d;
-  --red: #e2302a;
-  --blue: #2054c8;
-  --green: #17954a;
-  --pink: #f59ac6;
-  --orange: #f26a1f;
+  /* Paletten */
+  --yellow: #ffd700;
+  --tomato: #ff6347;
+  --purple: #8a2be2;
+  --sky: #00bfff;
+  --pink: #ff69b4;
+  --mint: #2ee6a0;
 
-  /* Bruk */
-  --bg: var(--cream);
-  --bg2: var(--paper);
-  --panel: var(--paper);
-  --surface: var(--paper);
-  --surface-strong: var(--sand);
-  --line: rgba(31, 27, 22, .14);
-  --text: var(--ink);
-  --muted: #6d6456;
-  --accent: var(--blue);
-  --good: var(--green);
-  --bad: var(--red);
-  --violet: var(--blue);
-  --opt-a: var(--red);
-  --opt-b: var(--blue);
-  --opt-c: var(--orange);
-  --opt-d: var(--green);
-  --radius: 18px;
-  --shadow: none;
+  /* Scenen (avledet fra lilla) */
+  --bg: #14082e;
+  --bg2: #1c0c3d;
+  --surface: #22104a;
+  --surface-2: #2c1560;
+  --surface-3: #3a1d7a;
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .18);
+
+  /* Tekst */
+  --text: #fff8ec;
+  --muted: rgba(255, 248, 236, .66);
+  --ink: #170a33;           /* mørk tekst på gul, cyan, rosa og mint */
+
+  /* Roller */
+  --accent: var(--yellow);
+  --good: var(--mint);
+  --bad: var(--tomato);
+  --opt-a: var(--tomato);
+  --opt-b: var(--sky);
+  --opt-c: var(--yellow);
+  --opt-d: var(--purple);
+
+  /* Eldre navn som fortsatt brukes i spillfilene */
+  --red: var(--tomato);
+  --blue: var(--sky);
+  --green: var(--mint);
+  --orange: var(--pink);
+  --violet: var(--purple);
+  --panel: var(--surface);
+  --paper: var(--surface-2);
+  --sand: var(--surface-2);
+  --tan: var(--surface);
+  --cream: var(--text);
+  --surface-strong: var(--surface-3);
+
+  /* Form */
+  --radius: 22px;
+  --radius-sm: 14px;
+  --stripe: linear-gradient(90deg, var(--yellow) 0 20%, var(--tomato) 20% 40%, var(--purple) 40% 60%, var(--sky) 60% 80%, var(--pink) 80%);
+
+  /* Skygger: én familie */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 48px -28px rgba(0, 0, 0, .85);
+  --shadow-float: 0 18px 40px -14px rgba(0, 0, 0, .7);
+
+  /* Skrift */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
-  /* Bølgekant, som i plakatene */
-  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12' viewBox='0 0 40 12'%3E%3Cpath d='M0 6 Q10 0 20 6 T40 6 V0 H0 Z' fill='black'/%3E%3C/svg%3E");
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-show: "Titan One", "Inter", system-ui, sans-serif;
 }
 
-html { background: var(--cream); }
-body {
-  font-family: var(--font);
-  color: var(--text);
-  background: var(--cream);
-  -webkit-font-smoothing: antialiased;
+/* =========================================================
+   2. Scenen og typografi
+   ========================================================= */
+html {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -12%, rgba(138, 43, 226, .55), transparent 62%),
+    radial-gradient(ellipse 40% 40% at 100% 100%, rgba(255, 105, 180, .14), transparent 70%),
+    radial-gradient(ellipse 40% 40% at 0% 100%, rgba(0, 191, 255, .12), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
+}
+body { font-family: var(--font); color: var(--text); background: transparent; -webkit-font-smoothing: antialiased; }
+/* Fint rasterpunkt-mønster, svakest i midten */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(rgba(255, 255, 255, .07) 1.2px, transparent 1.5px) 0 0 / 18px 18px;
+  -webkit-mask: radial-gradient(ellipse 80% 75% at 50% 40%, transparent 45%, #000 100%);
+  mask: radial-gradient(ellipse 80% 75% at 50% 40%, transparent 45%, #000 100%);
 }
 
-h1, h2, h3, .hero h1, .mid-title, .big-number, .quiz-q {
-  font-family: var(--font-display);
-  letter-spacing: -.01em;
-}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -.01em; }
+h1 { font-weight: 900; }
 h2 { font-weight: 800; }
+h3 { font-weight: 800; }
 ::selection { background: var(--yellow); color: var(--ink); }
+.muted { color: var(--muted); }
+a { color: var(--sky); }
 
-/* ---------- Knapper: flate, fargesterke ---------- */
+/* Showskriften */
+.show, .landing-card h1, .gone-brand, .hero h1:not(.mid-title), .p-intro h1,
+.winner-banner b, .big-number, .code-box strong, .now-big, .mine-big, .mine-phone, .bomb-mine b, .waiting h1 {
+  font-family: var(--font-show); font-weight: 400; letter-spacing: .01em;
+}
+.big-number { color: var(--yellow); }
+
+/* Seksjonsetikett: rosa, små versaler */
+.eyebrow {
+  font-family: var(--font-show); font-weight: 400; font-size: .8em; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--pink);
+}
+
+/* Fargestripen som skillelinje */
+.stripe-edge { position: relative; }
+
+/* =========================================================
+   3. Knapper – én oppskrift, fem varianter
+   ========================================================= */
 button, .btn-link {
+  --btn: var(--yellow);
+  --btn-ink: var(--ink);
   font-family: var(--font);
   font-weight: 800;
-  border-radius: 14px;
-  background: var(--blue);
-  color: white;
-  box-shadow: none;
-  transition: transform .12s, filter .15s, background .15s;
-}
-button:hover:not(:disabled), .btn-link:hover { filter: brightness(1.08); transform: translateY(-1px); }
-button:focus-visible, .btn-link:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-button:disabled { opacity: .35; }
-button.secondary, .btn-link.secondary {
-  background: var(--sand);
-  color: var(--ink);
+  letter-spacing: .005em;
   border: 0;
-  box-shadow: none;
+  border-radius: var(--radius-sm);
+  color: var(--btn-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 14%), var(--btn));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .4),
+    inset 0 -4px 0 color-mix(in srgb, var(--btn), #000 24%),
+    0 12px 22px -12px color-mix(in srgb, var(--btn), transparent 25%);
+  transition: transform .12s ease, filter .15s ease, box-shadow .15s ease;
 }
-button.secondary:hover:not(:disabled) { background: #e6d8bb; filter: none; }
-button.good { background: var(--green); color: white; box-shadow: none; }
-button.bad { background: var(--red); color: white; box-shadow: none; }
-button.pink { background: var(--pink); color: var(--ink); }
-button.selected { outline: 4px solid var(--ink); outline-offset: 2px; }
+button:hover:not(:disabled), .btn-link:hover { filter: brightness(1.06); transform: translateY(-1px); }
+button:active:not(:disabled), .btn-link:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -1px 0 color-mix(in srgb, var(--btn), #000 24%);
+}
+button:focus-visible, .btn-link:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid var(--sky); outline-offset: 3px;
+}
+button:disabled { opacity: .38; filter: saturate(.6); }
+
+button.secondary, .btn-link.secondary { --btn: var(--surface-3); --btn-ink: var(--text); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 0 rgba(0, 0, 0, .28); }
+button.bad    { --btn: var(--tomato); --btn-ink: #fff; }
+button.good   { --btn: var(--mint);   --btn-ink: var(--ink); }
+button.pink   { --btn: var(--pink);   --btn-ink: var(--ink); }
+button.info, .test-btn { --btn: var(--sky); --btn-ink: var(--ink); }
+button.selected { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
 .btn-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; padding: 12px 18px; }
 .btn-link.small, button.small { padding: 8px 12px; font-size: .9em; }
+.btn-link.small, button.small, .chip, .test-btn, .info-btn, .kick, .star { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -3px 0 rgba(0, 0, 0, .25); }
+/* Fargen settes med --btn; samme oppskrift for alle varianter (overstyrer game.css) */
+button.secondary, button.good, button.bad, button.pink, .btn-link.secondary, .test-btn, .chip, .star, .kick, .controls .menu-toggle {
+  color: var(--btn-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 10%), var(--btn));
+}
+.feedback-link { --btn: transparent; background: none; box-shadow: none; color: var(--muted); }
 
+/* =========================================================
+   4. Felt
+   ========================================================= */
 input, select, textarea {
   font-family: var(--font);
-  border-radius: 14px;
-  border: 2px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  transition: border-color .15s;
+  color: var(--text);
+  background: rgba(0, 0, 0, .28);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .3);
+  transition: border-color .15s, background .15s;
 }
-input::placeholder, textarea::placeholder { color: #a99e8b; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); background: white; }
-select option { color: var(--ink); background: white; }
+input::placeholder, textarea::placeholder { color: rgba(255, 248, 236, .4); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--yellow); background: rgba(0, 0, 0, .36); }
+select option { color: var(--ink); background: #fff; }
 
-/* ---------- Kort og småting ---------- */
+/* =========================================================
+   5. Kort, paneler og merker
+   ========================================================= */
 .panel, .card {
-  background: var(--paper);
-  border: 0;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  border: 1px solid var(--line);
   border-radius: var(--radius);
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
-.card { padding: 18px 20px; }
+.card { padding: 20px 22px; }
 .card h2 { margin: 2px 0 0; font-size: 1.35em; }
-.eyebrow { font-size: .72em; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; color: var(--red); }
-.tag { border: 0; background: var(--sand); color: var(--ink); }
+
+.tag { background: var(--surface-3); color: var(--text); border: 0; font-weight: 800; }
 .tag.yellow { background: var(--yellow); color: var(--ink); }
 .tag.pink { background: var(--pink); color: var(--ink); }
-.tag.warn { background: #fbd9d6; color: #9c1d18; }
-.muted { color: var(--muted); }
-.big-number { color: var(--blue); }
+.tag.warn { background: rgba(255, 99, 71, .18); color: #ffb3a5; }
+.badge { background: var(--pink); color: var(--ink); }
 
-/* Quiz-alternativene: store, flate fargeblokker */
-.option { color: white; box-shadow: none; }
-.option .letter { background: rgba(255, 255, 255, .25); }
-.option:nth-child(3) { color: white; }
-.option.correct { outline: 5px solid var(--ink); box-shadow: none; }
-.option.mine { outline: 4px dashed var(--ink); }
+/* =========================================================
+   6. Quiz-alternativer: fire showknapper
+   ========================================================= */
+.option {
+  --btn: var(--opt-a); --btn-ink: #fff;
+  color: var(--btn-ink);
+  border-radius: 18px;
+  font-size: 1.05em;
+  padding: 18px 18px 22px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 12%), var(--btn));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -6px 0 color-mix(in srgb, var(--btn), #000 26%), 0 18px 30px -18px color-mix(in srgb, var(--btn), transparent 20%);
+}
+.option:nth-child(1) { --btn: var(--opt-a); --btn-ink: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 12%), var(--btn)); }
+.option:nth-child(2) { --btn: var(--opt-b); --btn-ink: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 12%), var(--btn)); }
+.option:nth-child(3) { --btn: var(--opt-c); --btn-ink: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 12%), var(--btn)); }
+.option:nth-child(4) { --btn: var(--opt-d); --btn-ink: #fff; background: linear-gradient(180deg, color-mix(in srgb, var(--btn), #fff 12%), var(--btn)); }
+.option .letter { background: #fff; color: var(--btn); font-family: var(--font-show); font-weight: 400; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15); }
+.option.dim { opacity: .28; filter: saturate(.5); }
+.option.correct { outline: 4px solid #fff; outline-offset: 3px; }
+.option.mine { outline: 4px dashed #fff; outline-offset: 3px; }
 
-/* ---------- Forside ---------- */
-.landing-screen { background: var(--cream); }
+/* =========================================================
+   7. Logo og titler
+   ========================================================= */
+.logo-letters span { display: inline-block; }
+.logo-letters span:nth-child(4n+1) { color: var(--yellow); }
+.logo-letters span:nth-child(4n+2) { color: var(--tomato); }
+.logo-letters span:nth-child(4n+3) { color: var(--sky); }
+.logo-letters span:nth-child(4n+4) { color: var(--pink); }
+/* Stor logo: mørk kontur og lilla 3D-skygge */
+.landing-card h1.logo-letters span, .gone-brand .logo-letters span {
+  -webkit-text-stroke: .07em var(--ink); paint-order: stroke fill;
+  text-shadow: 0 .05em 0 var(--purple), 0 .09em 0 var(--purple), 0 .13em 0 #5b1a9a, 0 .3em .35em rgba(0, 0, 0, .45);
+}
+.landing-card h1.logo-letters span:nth-child(odd) { transform: rotate(-3deg); }
+.landing-card h1.logo-letters span:nth-child(even) { transform: rotate(3deg) translateY(-.04em); }
+
+/* Store titler: gul fyll, mørk kontur, lilla 3D */
+.hero h1:not(.mid-title), .p-intro h1 {
+  color: var(--yellow);
+  -webkit-text-stroke: .06em var(--ink); paint-order: stroke fill;
+  text-shadow: 0 .05em 0 var(--purple), 0 .1em 0 #5b1a9a, 0 .25em .35em rgba(0, 0, 0, .45);
+  line-height: 1.08; margin: .15em 0 .3em;
+}
+.hero .round-no {
+  display: inline-block; background: var(--pink); color: var(--ink);
+  padding: 6px 14px 7px; border-radius: 999px; font-family: var(--font-show); font-weight: 400;
+  font-size: .85em; letter-spacing: .1em;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2);
+}
+.mid-title { font-weight: 900; }
+.quiz-q { font-weight: 900; }
+.event { color: var(--yellow); }
+
+/* Solstråler bak de store titlene og logoen (sakte rotasjon) */
+.hero, .landing-card { position: relative; isolation: isolate; }
+.hero:has(h1:not(.mid-title))::before, .landing-card::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: 0; width: min(1100px, 160vw); aspect-ratio: 1; translate: -50% -42%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 0, .13) 0deg 8deg, rgba(138, 43, 226, 0) 8deg 16deg);
+  -webkit-mask: radial-gradient(circle, #000 15%, transparent 60%); mask: radial-gradient(circle, #000 15%, transparent 60%);
+  animation: rays 100s linear infinite;
+}
+.landing-card::after { top: 170px; width: min(900px, 180vw); }
+@keyframes rays { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .hero::before, .landing-card::after { animation: none; } }
+
+/* =========================================================
+   8. Forsiden
+   ========================================================= */
+.landing-screen { background: transparent; }
 .landing-card {
-  position: relative;
-  background: var(--paper);
-  border: 0;
-  box-shadow: none;
-  border-radius: 28px;
-  overflow: hidden;
-  padding-top: 72px;
+  background: transparent; border: 0; box-shadow: none; border-radius: 0;
+  padding: 70px 0 24px; overflow: visible;
 }
-/* Fargestriper med bølgekant øverst på kortet */
 .landing-card::before {
-  content: "";
-  position: absolute; left: 0; right: 0; top: 0; height: 30px;
-  background: linear-gradient(90deg, var(--yellow) 0 20%, var(--red) 20% 40%, var(--blue) 40% 60%, var(--green) 60% 80%, var(--pink) 80%);
-  -webkit-mask: var(--wave) bottom / 40px 12px repeat-x, linear-gradient(#000, #000) top / 100% 19px no-repeat;
-  mask: var(--wave) bottom / 40px 12px repeat-x, linear-gradient(#000, #000) top / 100% 19px no-repeat;
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 10px; border-radius: 999px;
+  background: var(--stripe);
 }
-.landing-card h1 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  color: var(--ink);
-  letter-spacing: .01em;
+.landing-card h1 { font-size: clamp(2.6rem, 10.5vw, 6.6rem); line-height: 1; white-space: nowrap; letter-spacing: .01em; }
+.landing-subtitle { color: var(--muted); font-weight: 700; margin-top: 14px; }
+.landing-actions {
+  margin-top: 34px; padding: 24px; border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+  box-shadow: var(--shadow-card);
 }
-/* Bokstavene i GAMESHOW får hver sin farge */
-.logo-letters span:nth-child(5n+1) { color: var(--red); }
-.logo-letters span:nth-child(5n+2) { color: var(--blue); }
-.logo-letters span:nth-child(5n+3) { color: var(--yellow); }
-.logo-letters span:nth-child(5n+4) { color: var(--green); }
-.logo-letters span:nth-child(5n+5) { color: var(--orange); }
-.landing-subtitle { color: var(--muted); font-weight: 700; }
-.landing-actions .row button { padding: 0 26px; height: 58px; flex: none; background: var(--red); }
-.code-input { height: 58px; }
-.landing-divider { color: var(--muted); }
-.landing-divider::before, .landing-divider::after { background: var(--line); }
-.feedback-link { box-shadow: none; background: none; color: var(--muted); }
-.error-text { color: var(--red); }
+.landing-actions label.muted { color: var(--text); font-weight: 800; }
+.landing-actions .row button { padding: 0 26px 4px; height: 58px; flex: none; }
+.code-input { height: 58px; font-family: var(--font-show); font-weight: 400; letter-spacing: 8px; }
+.landing-divider { color: var(--muted); margin: 22px 0 18px; }
+.landing-divider::before, .landing-divider::after { background: var(--line-strong); }
+#host-button, #host-play-button { width: 100%; padding: 16px 16px 19px; }
+#host-button { --btn: var(--sky); --btn-ink: var(--ink); }
+#host-play-button { --btn: var(--purple); --btn-ink: #fff; margin-top: 10px; }
+.landing-hint { font-size: .85em; margin: 10px 0 0; }
+.error-text { color: var(--tomato); }
 
-/* ---------- Hovedskjermen ---------- */
+/* =========================================================
+   9. Hovedskjermen: toppstripe, scene og kontroller
+   ========================================================= */
 body.host { --board-h: 28vh; }
 body.host.compact { --board-h: 22vh; }
 body.host.in-lobby { --board-h: 0px; }
 body.host.in-lobby .board { display: none; }
 body.host .board { height: var(--board-h); }
+body.host { grid-template-columns: minmax(0, 1fr); }
+.stage > * { min-width: 0; }
 
 .topbar {
-  gap: 16px;
-  padding: 10px 22px;
-  background: var(--cream);
-  border-bottom: 0;
+  gap: 16px; padding: 10px 22px 14px;
+  background: rgba(12, 4, 30, .72); backdrop-filter: blur(12px);
+  border-bottom: 0; position: relative;
 }
-.brand {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.25em;
-  letter-spacing: .06em;
-  color: var(--ink);
-  padding-right: 16px;
+.topbar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--stripe); }
+a.brand {
+  display: inline-block; text-decoration: none; cursor: pointer;
+  font-family: var(--font-show); font-weight: 400; font-size: 1.45em; letter-spacing: .02em;
+  padding: 4px 6px; border-radius: 12px; background: transparent; border: 0;
+  transition: transform .15s;
 }
-.code-box { background: var(--yellow); border: 0; border-radius: 14px; padding: 4px 14px; align-items: center; }
-.code-box .muted { font-size: .75em; text-transform: uppercase; letter-spacing: .12em; font-weight: 800; color: var(--ink); opacity: .7; }
-.code-box strong { font-family: var(--font-display); font-size: 1.6em; letter-spacing: 5px; color: var(--ink); }
-.round-label { font-family: var(--font-display); }
-.test-badge { background: var(--green); border: 0; color: white; font-weight: 800; font-size: .8em; letter-spacing: .12em; padding: 6px 10px; border-radius: 999px; }
-.connection { box-shadow: none; }
-.connection.off { box-shadow: none; }
+a.brand:hover, a.brand:focus-visible { transform: scale(1.05) rotate(-1deg); }
+.code-box {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--yellow); border: 0; border-radius: var(--radius-sm); padding: 4px 14px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 #c9a600, 0 10px 24px -10px rgba(255, 215, 0, .6);
+}
+.code-box .muted { font-size: .72em; text-transform: uppercase; letter-spacing: .14em; font-weight: 900; color: var(--ink); opacity: .65; }
+.code-box strong { font-size: 1.7em; letter-spacing: 4px; color: var(--ink); }
+.round-label { font-weight: 800; color: var(--text); }
+.test-badge { background: var(--sky); color: var(--ink); border: 0; font-weight: 900; font-size: .78em; letter-spacing: .12em; padding: 6px 12px; border-radius: 999px; }
+.connection { background: var(--mint); box-shadow: 0 0 0 4px rgba(46, 230, 160, .2), 0 0 12px var(--mint); }
+.connection.off { background: var(--tomato); box-shadow: 0 0 0 4px rgba(255, 99, 71, .2); }
 
-.stage { padding: 18px 28px 84px; }
+.stage { padding: 18px 28px 84px; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
 .controls { bottom: calc(var(--board-h) + 14px); }
-.controls button { box-shadow: none; }
-.controls .big-control { background: var(--red); }
-.controls .menu-toggle { background: var(--ink); color: var(--cream); }
-.controls .menu { background: var(--paper); border: 2px solid var(--line); box-shadow: 0 10px 30px rgba(31, 27, 22, .18); }
-.auto-pill { background: var(--paper); border: 0; color: var(--muted); }
+.controls .big-control { font-size: 1.15em; padding: 14px 26px 17px; }
+.controls .menu-toggle { --btn: var(--surface-3); --btn-ink: var(--text); }
+.controls .menu {
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 18px;
+  box-shadow: var(--shadow-float);
+}
+.auto-pill { background: rgba(12, 4, 30, .7); border: 1px solid var(--line); color: var(--muted); backdrop-filter: blur(8px); }
+.feed .item { background: var(--pink); color: var(--ink); box-shadow: var(--shadow-float); }
 
-/* Poengtavla: flate søyler i spillerens egen farge (settes i host.js) */
-.board { background: var(--sand); border-top: 0; }
-.board .pillar { background: var(--blue); box-shadow: none; border-radius: 12px 12px 0 0; }
+/* Poengtavla: en scene med spotlys og fargestripe i kanten */
+.board {
+  position: relative; border-top: 0;
+  background:
+    radial-gradient(ellipse 16% 100% at 18% 0%, rgba(138, 43, 226, .35), transparent 70%),
+    radial-gradient(ellipse 16% 100% at 50% 0%, rgba(255, 215, 0, .12), transparent 70%),
+    radial-gradient(ellipse 16% 100% at 82% 0%, rgba(0, 191, 255, .2), transparent 70%),
+    linear-gradient(#1a0a3a, #0b0320);
+}
+.board::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--stripe); }
+.board .pillar {
+  background: var(--purple);
+  border-radius: 12px 12px 0 0;
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, .35), inset -10px 0 0 rgba(0, 0, 0, .14), 0 0 30px -6px rgba(255, 255, 255, .18);
+}
+.board .name { color: var(--text); }
 
-.hero .round-no { font-size: .9em; letter-spacing: .2em; color: var(--red); }
-.hero h1 { color: var(--ink); }
-.hero .rules { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); max-width: 1180px; gap: 10px; }
-.hero .rules li { background: var(--paper); border: 0; border-left: 8px solid var(--yellow); border-radius: 14px; font-size: 1.05em; padding: 12px 16px; }
-.hero .rules li:nth-child(4n+2) { border-left-color: var(--red); }
-.hero .rules li:nth-child(4n+3) { border-left-color: var(--blue); }
-.hero .rules li:nth-child(4n+4) { border-left-color: var(--green); }
-.hero .rules li::before { content: none; }
-.plan-strip span { border: 0; background: var(--paper); }
-.plan-strip span.now { background: var(--yellow); color: var(--ink); }
+/* Intro med regler */
+.hero .rules { grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); max-width: 1180px; gap: 12px; counter-reset: rule; }
+.hero .rules li {
+  counter-increment: rule; display: flex; gap: 14px; align-items: flex-start;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+  border-radius: 18px; font-size: 1.05em; padding: 14px 16px; box-shadow: var(--shadow-card);
+}
+.hero .rules li::before {
+  content: counter(rule); flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%;
+  font-family: var(--font-show); background: var(--yellow); color: var(--ink);
+}
+.hero .rules li:nth-child(5n+2)::before { background: var(--tomato); color: #fff; }
+.hero .rules li:nth-child(5n+3)::before { background: var(--sky); }
+.hero .rules li:nth-child(5n+4)::before { background: var(--pink); }
+.hero .rules li:nth-child(5n+5)::before { background: var(--purple); color: #fff; }
+.plan-strip span { border: 1px solid var(--line); background: var(--surface); }
+.plan-strip span.now { background: var(--yellow); color: var(--ink); border-color: transparent; }
 
-/* Lobbyen */
+/* =========================================================
+   10. Lobbyen
+   ========================================================= */
 .lobby { display: grid; grid-template-columns: minmax(340px, 1fr) minmax(460px, 1.3fr); gap: 22px; align-items: stretch; height: calc(100vh - 150px); }
 body.host.in-lobby .stage > :first-child { margin-top: 0; }
 .lobby-left { gap: 18px; min-height: 0; }
-.join-card { display: flex; gap: 20px; align-items: center; background: var(--yellow); }
-.join-card .eyebrow { color: var(--ink); }
-.join-card .join-qr { width: min(210px, 26vh); flex: none; margin: 0; padding: 10px; border-radius: 14px; box-shadow: none; }
-.join-card button.secondary, .join-card .btn-link.secondary { background: var(--paper); }
-.join-text { display: flex; flex-direction: column; gap: 8px; }
+.lobby .eyebrow { font-size: clamp(1.1rem, 1.7vw, 1.9rem); letter-spacing: .06em; }
+
+/* «Bli med»: den gule hovedblokken */
+.join-card {
+  display: flex; gap: 20px; align-items: flex-start;
+  background: linear-gradient(180deg, #ffe14d, var(--yellow)); color: var(--ink); border: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -6px 0 #c9a600, 0 24px 48px -26px rgba(255, 215, 0, .55);
+}
+.join-card .eyebrow { color: var(--ink); margin-top: 0; }
+.join-card .join-qr { width: min(210px, 26vh); flex: none; margin: 0; padding: 10px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 5px var(--ink); }
+.join-card .join-text { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 0; }
 .join-text p { margin: 0; }
-.code-inline { font-family: var(--font-display); color: var(--accent); letter-spacing: 3px; }
-.players-card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; overflow: auto; }
-.lobby-figs { justify-content: flex-start; gap: 14px; }
-.lobby-fig { background: var(--sand); border: 0; border-radius: 14px; padding: 10px 12px 8px; min-width: 92px; }
-.lobby-fig span { font-size: .9em; }
-.lobby-fig .kick { position: absolute; top: -8px; right: -8px; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: .7em; background: var(--red); color: white; box-shadow: none; opacity: 0; transition: opacity .15s; }
+.join-card button.secondary, .join-card .btn-link.secondary { --btn: var(--ink); --btn-ink: var(--yellow); }
+.code-inline { font-family: var(--font-show); color: var(--yellow); letter-spacing: 3px; }
+
+/* Spillerne */
+.players-card { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; padding-top: 64px !important; }
+.players-card .add-bot { position: absolute; top: 12px; right: 12px; z-index: 1; }
+.players-card .start-in-card { width: 100%; flex: none; min-height: 58px; font-size: 1.25em; }
+.lobby-figs { flex: 1; min-height: 0; display: grid; gap: 12px; justify-content: center; align-content: center; justify-items: center; }
+.lobby-fig {
+  display: flex; flex-direction: column; align-items: center; position: relative;
+  background: radial-gradient(circle at 50% 30%, var(--surface-3), var(--surface-2));
+  border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px 8px; min-width: 92px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .25);
+}
+.lobby-figs .lobby-fig { width: var(--fig, 120px); min-width: 0; padding: calc(var(--fig, 120px) * .06); gap: 2px; justify-content: center; }
+.lobby-figs .lobby-fig .figure-svg { width: 100%; height: auto; }
+.lobby-figs .lobby-fig span { font-size: clamp(.8rem, calc(var(--fig, 120px) * .14), 2.6rem); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+.lobby-fig .kick { --btn: var(--tomato); --btn-ink: #fff; position: absolute; width: 24px; height: 24px; padding: 0; border-radius: 50%; font-size: .7em; opacity: 0; transition: opacity .15s; }
+.lobby-figs .lobby-fig .kick { width: clamp(16px, calc(var(--fig, 120px) * .22), 26px); height: clamp(16px, calc(var(--fig, 120px) * .22), 26px); top: -6px; right: -6px; }
 .lobby-fig:hover .kick { opacity: 1; }
+.lobby-empty { grid-column: 1 / -1; align-self: center; font-size: 1.2em; }
+
+/* Spillvelgeren */
 .lobby-right { min-height: 0; max-height: none; gap: 12px; }
 .lobby-right .pick-scroll { flex: 1; min-height: 0; }
-
-/* Spillvalget */
+.lobby-right > .pick-head { margin-top: 0; }
+.pick-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.pick-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.pick-head-side .sort-select { width: auto; margin: 0; padding: 6px 10px; font-size: .9em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { padding: 6px 12px; border-radius: 999px; font-size: .82em; font-weight: 800; background: var(--sand); color: var(--ink); border: 0; box-shadow: none; }
-.chip:hover:not(:disabled) { background: #e6d8bb; transform: none; filter: none; }
-.chip.active { background: var(--ink); color: var(--cream); }
+.chip { --btn: var(--surface-3); --btn-ink: var(--text); padding: 6px 12px 8px; border-radius: 999px; font-size: .82em; font-weight: 800; }
+.chip.active { --btn: var(--yellow); --btn-ink: var(--ink); }
 .picker-tools { gap: 8px; }
 .sort-select { width: auto; margin-left: auto; padding: 7px 10px; font-size: .9em; }
-.pick-scroll { gap: 6px; padding-right: 4px; scrollbar-color: rgba(31, 27, 22, .25) transparent; }
-.pick-scroll h3 { color: var(--red); font-size: .75em; letter-spacing: .14em; margin: 12px 2px 2px; }
-.game-pick { display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border-radius: 14px; background: var(--cream); border: 2px solid transparent; opacity: .6; cursor: default; transition: background .15s, border-color .15s, opacity .15s; }
-.game-pick:hover { opacity: .9; }
-.game-pick.on { opacity: 1; background: var(--cream); border-color: transparent; }
-.game-pick input { accent-color: var(--blue); }
+.pick-scroll { gap: 6px; padding-right: 4px; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+.pick-scroll h3 { color: var(--pink); font-family: var(--font-show); font-weight: 400; font-size: .8em; letter-spacing: .1em; margin: 14px 2px 2px; }
+.game-pick {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 12px; border-radius: 16px;
+  background: rgba(255, 255, 255, .03); border: 1px solid transparent; opacity: .55; cursor: default;
+  transition: background .15s, border-color .15s, opacity .15s;
+}
+.game-pick:hover { opacity: .85; }
+.game-pick.on { opacity: 1; background: var(--surface-3); border-color: var(--line); box-shadow: inset 4px 0 0 var(--yellow), inset 0 -3px 0 rgba(0, 0, 0, .2); }
+.game-pick input { width: 22px; height: 22px; flex: none; accent-color: var(--yellow); }
+.game-pick.locked { opacity: .3; cursor: not-allowed; }
 .pick-main { display: flex; gap: 12px; align-items: center; flex: 1; min-width: 0; cursor: pointer; }
 .pick-main small { display: block; color: var(--muted); }
 .badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
-.badges .badge { display: inline-block; font-size: .68em; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--sand); color: var(--ink); }
-.badges .badge.team { background: var(--blue); color: white; }
-.badges .badge.warn { background: var(--red); color: white; }
-.pick-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-.test-btn { padding: 5px 10px; font-size: .78em; border-radius: 10px; background: var(--green); color: white; border: 0; box-shadow: none; white-space: nowrap; }
-.planner-panel { background: var(--paper); }
-
-/* ---------- Mobilen ---------- */
-#join { background: var(--paper); border: 0; border-radius: 22px; padding: 18px; }
-.p-top { background: var(--cream); border-bottom: 0; }
-.p-main h1 { font-family: var(--font-display); }
-.p-main .huge-btn { border-radius: 18px; }
-.waiting { background: var(--paper); border: 0; border-radius: 22px; padding: 30px 18px; margin-top: 8px; }
-.waiting h1 { margin-top: 6px; }
-.option { border-radius: 16px; }
-.toast { border-radius: 14px; box-shadow: 0 8px 24px rgba(31, 27, 22, .2); }
-.overlay { background: var(--cream); }
-.secret-word { font-family: var(--font-display); border: 0; background: var(--yellow); color: var(--ink); }
-
-@media (max-width: 1100px) {
-  .lobby { grid-template-columns: 1fr; height: auto; }
-  .join-card { flex-direction: column; text-align: center; }
+.badges .badge { display: inline-block; font-size: .68em; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--muted); }
+.badges .badge.team { background: var(--purple); color: #fff; }
+.badges .badge.warn { background: rgba(255, 99, 71, .2); color: #ffb3a5; }
+.pick-side { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; justify-content: flex-end; }
+.pick-side .minutes { white-space: nowrap; color: var(--muted); }
+.test-btn { padding: 5px 10px 7px; font-size: .78em; border-radius: 10px; white-space: nowrap; }
+.info-btn {
+  --btn: transparent; --btn-ink: var(--text);
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; flex: none;
+  font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 1em;
+  background: transparent; border: 2px solid var(--line-strong); box-shadow: none;
 }
+.info-btn:hover { border-color: var(--sky); color: var(--sky); }
+.rating-num { display: inline-block; margin-left: 6px; font-size: .78em; font-weight: 800; color: var(--yellow); white-space: nowrap; vertical-align: 1px; }
+.controls:empty { display: none; }
 
-/* ---------- Mobilen: større, tydeligere og lettere å treffe ---------- */
-body.player {
-  font-size: 18px;
-  touch-action: manipulation;
-  overscroll-behavior-y: none;
-  padding-bottom: env(safe-area-inset-bottom);
+/* Hovedskjerm i visningsmodus */
+body.display-mode .controls, body.display-mode .planner, body.display-mode .kick,
+body.display-mode .test-btn, body.display-mode .host-only { display: none !important; }
+.display-games { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; overflow: auto; }
+.display-games span { padding: 6px 12px; border-radius: 999px; background: var(--surface-3); font-weight: 700; }
+.display-games span.mini { opacity: .8; font-weight: 600; }
+.host-note { padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin: 0; }
+
+/* Overlegg: «Velg spill videre» og infoboksen */
+.planner { background: rgba(8, 3, 24, .72); backdrop-filter: blur(6px); grid-template-columns: minmax(0, 1fr); }
+.planner-panel { background: linear-gradient(180deg, var(--surface-2), var(--surface)); min-width: 0; overflow: auto; justify-self: center; }
+.info-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(8, 3, 24, .72); backdrop-filter: blur(6px); display: grid; place-items: center; padding: 16px; }
+.info-box {
+  width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line-strong);
+  border-radius: var(--radius); padding: 22px 24px; box-shadow: var(--shadow-float);
 }
-.p-top { padding: calc(8px + env(safe-area-inset-top)) 16px 8px; gap: 8px; }
-.p-top .score { background: var(--yellow); color: var(--ink); border: 0; padding: 4px 12px; border-radius: 999px; font-size: 1em; }
+.info-box h2 { margin: 0; }
+.info-box .info-meta { color: var(--muted); margin: 8px 0 0; font-size: .95em; }
+.info-box p { font-size: 1.1em; }
+.info-box .rules { padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.info-box .rules li { background: rgba(255, 255, 255, .05); border-radius: 12px; padding: 10px 14px; }
+
+/* Rating */
+.rate-box { margin-top: 14px; text-align: center; }
+.rate-box p { margin: 0 0 6px; }
+.stars { display: flex; justify-content: center; gap: 6px; }
+.star { --btn: var(--surface-3); --btn-ink: rgba(255, 255, 255, .35); width: 48px; height: 48px; padding: 0; border-radius: 12px; font-size: 1.7em; line-height: 1; }
+.star.on, .star:hover { --btn: var(--yellow); --btn-ink: var(--ink); }
+.info-box .rate-box { text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
+.info-box .stars { justify-content: flex-start; }
+
+/* =========================================================
+   11. Vinneren og resultater
+   ========================================================= */
+.winner-banner {
+  position: relative; display: inline-flex; align-items: center; gap: 16px; margin: 18px auto 0; padding: 20px 36px;
+  border-radius: 26px; color: #fff; border: 0;
+  background: linear-gradient(180deg, #a648f0, var(--purple));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -6px 0 #5b1a9a, 0 30px 60px -24px rgba(138, 43, 226, .8);
+  animation: winner-pop .5s cubic-bezier(.2, 1.4, .4, 1);
+}
+/* Lyspærer rundt banneret */
+.winner-banner::after {
+  content: ""; position: absolute; inset: 7px; border-radius: 20px; pointer-events: none;
+  border: 6px dotted var(--yellow); animation: bulbs 1s steps(2) infinite;
+}
+@keyframes bulbs { 50% { border-color: #fff6b0; filter: drop-shadow(0 0 5px var(--yellow)); } }
+@keyframes winner-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.winner-banner .trophy { font-size: 3em; line-height: 1; }
+.winner-banner span:last-child { display: flex; flex-direction: column; text-align: left; }
+.winner-banner small { text-transform: uppercase; letter-spacing: .14em; font-weight: 900; color: var(--yellow); font-size: .85em; }
+.winner-banner b { font-size: clamp(1.8rem, 4vw, 3.4rem); line-height: 1.05; color: #fff; -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--ink); }
+.winner-fig { margin-top: 10px; }
+.auction-facts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.auction-facts > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 18px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); min-width: 180px; box-shadow: var(--shadow-card); }
+.auction-facts b { font-size: 1.7em; }
+.good-text { color: var(--mint); }
+.bad-text { color: var(--tomato); }
+.podium .block { background: linear-gradient(180deg, #ffe14d, var(--yellow)); color: var(--ink); font-family: var(--font-show); font-weight: 400; box-shadow: inset 0 -6px 0 #c9a600; }
+
+/* =========================================================
+   12. Komponenter i rundene
+   ========================================================= */
+.team { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 2px solid var(--line); box-shadow: var(--shadow-card); }
+.team.active { border-color: var(--yellow); background: linear-gradient(180deg, #3d2378, var(--surface-2)); }
+.vault .slot-box { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); box-shadow: var(--shadow-card); }
+.vault .slots .slot-box { border-top: 5px solid var(--yellow); }
+.vault .slots .slot-box:nth-child(2) { border-top-color: var(--tomato); }
+.vault .slots .slot-box:nth-child(3) { border-top-color: var(--sky); }
+.vault .slots .slot-box:nth-child(4) { border-top-color: var(--pink); }
+.lamp.on { background: var(--mint); box-shadow: 0 0 14px var(--mint); }
+.lamp.alarm.on { background: var(--tomato); box-shadow: 0 0 18px var(--tomato); }
+.die { background: #fff; color: var(--ink); box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .15); }
+.animal-list span { background: var(--surface-2); border: 1px solid var(--line); }
+.panel.match { border-color: var(--yellow); }
+.panel.decoy { border-color: var(--pink); }
+.choice-chip.share { background: var(--mint); color: var(--ink); }
+.choice-chip.take { background: var(--tomato); color: #fff; }
+.hpbar > div { background: var(--mint); }
+.hpbar.low > div { background: var(--tomato); }
+.zoom-frame, .tegn-board { border-color: var(--yellow); box-shadow: var(--shadow-float); }
+.rute-cover { background: var(--purple); border: 1px solid rgba(255, 255, 255, .18); }
+.maze-bar div, .rl-progress > div { background: linear-gradient(90deg, var(--purple), var(--sky)); }
+.bal-arena { background: radial-gradient(circle, var(--surface-3), var(--surface)); border: 3px solid var(--line-strong); }
+.bal-score { background: var(--surface-2); }
+.bal-score b { color: var(--yellow); }
+.ballmaze-svg { background: var(--surface); }
+.bomb-row { background: rgba(255, 255, 255, .05); }
+.bomb-row b { color: var(--yellow); }
+.bomb-row.holder { border-color: var(--tomato); background: rgba(255, 99, 71, .16); }
+.bomb-row.exploded { border-color: var(--tomato); background: var(--tomato); color: #fff; }
+.rl-field { background: rgba(255, 255, 255, .03); }
+.rl-field.looking { background: rgba(255, 99, 71, .16); border-color: var(--tomato); }
+.rl-field.covered, .rl-field.peek { background: rgba(46, 230, 160, .08); }
+.rl-banner.red { background: var(--tomato); color: #fff; }
+.rl-banner.green { background: var(--mint); color: var(--ink); }
+.rl-lane.caught .rl-track { background: rgba(255, 99, 71, .18); }
+.rl-place { color: var(--yellow); }
+.rl-watcher { border-left-color: var(--text); background: repeating-linear-gradient(0deg, #fff 0 12px, var(--ink) 12px 24px) left / 6px 100% no-repeat; }
+.f1-lights { background: #0b0320; box-shadow: inset 0 0 0 2px var(--line), var(--shadow-float); }
+.f1-light.on { background: var(--tomato); box-shadow: 0 0 30px var(--tomato), inset 0 0 8px rgba(255, 255, 255, .35); }
+.f1-hero .f1-lights { gap: 2.4vw; padding: 2.2vw 2.8vw; }
+.f1-hero .f1-light { width: min(11vw, 22vh); height: min(11vw, 22vh); }
+.seq-pad.lit { box-shadow: 0 0 60px var(--c); }
+.spoiler { background: rgba(255, 255, 255, .08); }
+.pause-chip { background: rgba(12, 4, 30, .92); color: var(--yellow); border-color: var(--yellow); }
+.pause-go { background: var(--surface-3); color: var(--text); }
+.mafia-role h1 { color: var(--tomato); }
+
+/* Lagfarger (Ball gjennom labyrint og Labyrint) */
+.team-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, .15), 0 0 14px var(--c); flex: none; vertical-align: -2px; }
+.bm-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 20px; align-items: start; }
+.bm-board .ballmaze-svg { max-height: calc(100vh - var(--board-h, 22vh) - 190px); border-radius: 16px; }
+.team-legend { display: flex; flex-direction: column; gap: 8px; }
+.team-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); border-left: 6px solid var(--c); }
+.team-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.team-info b { color: var(--text); font-size: 1.1em; }
+.team-info small { color: var(--text); opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.team-status { font-weight: 800; white-space: nowrap; color: var(--muted); }
+.team-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: color-mix(in srgb, var(--c) 22%, var(--surface)); border: 2px solid var(--c); }
+.team-banner .team-dot { width: 26px; height: 26px; }
+.team-banner b { display: block; font-size: 1.4em; color: var(--text); }
+.team-banner small { color: var(--text); opacity: .85; }
+
+/* Bokstavspill */
+.bk-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; padding: 10px; }
+.bk-word { display: flex; gap: 6px; }
+.bk-tile {
+  width: clamp(34px, 3.6vw, 64px); height: clamp(44px, 4.6vw, 80px); border-radius: 10px; border: 0; padding: 0;
+  display: grid; place-items: center; font-family: var(--font-show); font-weight: 400; font-size: clamp(1.3rem, 2.6vw, 2.8rem);
+  --btn: var(--surface-3); --btn-ink: var(--text);
+  background: var(--surface-3); color: var(--text); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.bk-tile.open { --btn: var(--yellow); background: linear-gradient(180deg, #ffe14d, var(--yellow)); color: var(--ink); box-shadow: inset 0 -5px 0 #c9a600; animation: winner-pop .35s ease-out; }
+button.bk-tile { cursor: pointer; }
+button.bk-tile:active { transform: scale(.92); }
+.bk-board.small { gap: 8px 14px; padding: 4px 0; }
+.bk-board.small .bk-word { gap: 3px; }
+.bk-board.small .bk-tile { width: 26px; height: 34px; font-size: 1.05rem; border-radius: 6px; }
+.bk-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bk-team { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--surface-2); border: 2px solid transparent; border-left: 8px solid var(--c); flex-wrap: wrap; }
+.bk-team.turn { border-color: var(--c); background: color-mix(in srgb, var(--c) 18%, var(--surface-2)); }
+.bk-team .team-info b { color: var(--text); }
+.bk-wins { margin-left: auto; font-family: var(--font-show); font-size: 2em; }
+.bk-turn { flex-basis: 100%; font-weight: 800; color: var(--text); }
+.bk-myteam { --c: var(--text); }
+.bk-myteam b { color: var(--c); }
+
+/* Gammel lenke */
+.gone-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 40px 16px; min-height: 60vh; }
+.gone-screen h2 { margin: 12px 0 0; }
+.gone-screen p { margin: 0; max-width: 460px; }
+.gone-brand { font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1; text-decoration: none; padding: 8px 12px; transition: transform .15s; }
+.gone-brand:hover, .gone-brand:focus-visible { transform: scale(1.04); }
+
+/* Host-kontrollene på mobilen */
+body.control-mode .board, body.control-mode .feed { display: none !important; }
+body.control-mode { --board-h: 0px !important; }
+body.control-mode .controls { bottom: 0 !important; }
+.control-status { text-align: center; }
+.control-status h1 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin: 6px 0; }
+.host-panel { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg); }
+.host-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--line); }
+.host-panel iframe { flex: 1; width: 100%; border: 0; background: transparent; }
+.host-toggle { white-space: nowrap; }
+
+/* =========================================================
+   13. Mobilen
+   ========================================================= */
+body.player { font-size: 18px; touch-action: manipulation; overscroll-behavior-y: none; padding-bottom: env(safe-area-inset-bottom); }
+.p-top {
+  padding: calc(8px + env(safe-area-inset-top)) 16px 12px; gap: 8px;
+  background: rgba(12, 4, 30, .8); backdrop-filter: blur(12px); border-bottom: 0; position: sticky;
+}
+.p-top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--stripe); }
+.p-top .who b { color: var(--text); }
+.p-top .score { background: var(--yellow); color: var(--ink); border: 0; padding: 4px 12px; border-radius: 999px; font-size: 1em; font-family: var(--font-show); font-weight: 400; box-shadow: inset 0 -3px 0 #c9a600; }
 .p-top button { min-height: 40px; min-width: 44px; }
-.p-main { gap: 16px; padding: 14px 16px 28px; }
-.p-main h1 { font-size: 1.75rem; line-height: 1.15; margin: 0; }
+.p-main { gap: 16px; padding: 16px 16px 28px; }
+.p-main h1 { font-size: 1.75rem; line-height: 1.15; margin: 0; color: var(--text); }
 .p-main p { line-height: 1.45; margin: 0; }
 .p-main button { min-height: 50px; }
-.p-main .huge-btn { min-height: 64px; font-size: 1.3em; }
+.p-main .huge-btn { min-height: 64px; font-size: 1.3em; border-radius: 18px; }
 .p-main .muted { font-size: .92em; }
-
-/* Felt: minst 17px, så iPhone ikke zoomer inn når man skriver */
 .p-main input, .p-main select, .p-main textarea, #join input { font-size: 18px; min-height: 52px; padding: 12px 14px; }
 .p-main .panel { padding: 14px; gap: 10px; }
+select { background: rgba(0, 0, 0, .28); color: var(--text); }
 
-/* Nedtellinger: tydelige gule merker, røde de siste sekundene */
+/* Nedtellinger */
 .p-main .countdown {
-  display: inline-block;
-  min-width: 2.4em;
-  padding: 1px 10px;
-  border-radius: 999px;
-  background: var(--yellow);
-  border: 0;
-  color: var(--accent);
-  font-weight: 900;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+  display: inline-block; min-width: 2.4em; padding: 1px 10px; border-radius: 999px;
+  background: var(--yellow); color: var(--ink); border: 0; font-weight: 900; text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px 0 #c9a600;
 }
-.p-main .countdown.low { background: var(--red); color: white; animation: tick 1s ease-in-out infinite; }
-.p-main .big-number .countdown, .p-main .buzzer .countdown { background: none; border: 0; padding: 0; }
+.p-main .countdown.low { background: var(--tomato); color: #fff; box-shadow: inset 0 -2px 0 #b8371f; animation: tick 1s ease-in-out infinite; }
+.p-main .big-number .countdown, .p-main .buzzer .countdown { background: none; border: 0; padding: 0; box-shadow: none; color: inherit; }
 @keyframes tick { 50% { transform: scale(1.08); } }
 
-/* Felles overskrift i rundene */
+/* Overskrift i rundene */
 .p-round { display: flex; flex-direction: column; gap: 6px; margin-bottom: -4px; }
 .p-round-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: .85em; }
-.p-round-row b { font-family: var(--font-display); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-round-row b { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p-round-row span { color: var(--muted); white-space: nowrap; }
-.p-progress { height: 6px; border-radius: 999px; background: rgba(31, 27, 22, .1); overflow: hidden; }
-.p-progress div { height: 100%; background: var(--blue); border-radius: 999px; }
+.p-progress { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.p-progress div { height: 100%; background: linear-gradient(90deg, var(--purple), var(--sky)); border-radius: 999px; }
+
+/* Innlogging og venting */
+#join { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-card); }
+#join .builder-preview { padding: 0; }
+#join h2 { font-size: 1.2em; margin: 8px 0 0; }
+#join button[type=submit] { --btn: var(--yellow); --btn-ink: var(--ink); }
+.choice-row .swatch { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.waiting {
+  background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 30px 18px; margin-top: 8px; box-shadow: var(--shadow-card);
+}
+.waiting h1 { margin-top: 6px; color: var(--yellow); }
+.waiting .big-number { color: var(--yellow); }
 
 /* Intro med regler */
 .p-intro { display: flex; flex-direction: column; gap: 12px; }
-.p-intro h1 { font-size: 2.1rem; }
-.p-tag { align-self: flex-start; background: var(--pink); color: white; font-weight: 800; font-size: .8em; padding: 4px 12px; border-radius: 999px; }
-.p-rules { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
-.p-rules li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; line-height: 1.4; }
-.p-rules li::before { content: "✦ "; color: var(--accent); }
+.p-intro h1 { font-size: 2.3rem; }
+.p-tag { align-self: flex-start; background: var(--pink); color: var(--ink); font-weight: 900; font-size: .8em; padding: 4px 12px; border-radius: 999px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .2); }
+.p-rules { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: rule; }
+.p-rules li { counter-increment: rule; display: flex; gap: 12px; align-items: flex-start; background: var(--surface-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; line-height: 1.4; }
+.p-rules li::before {
+  content: counter(rule); flex: none; display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%;
+  font-family: var(--font-show); background: var(--yellow); color: var(--ink);
+}
+.p-rules li:nth-child(5n+2)::before { background: var(--tomato); color: #fff; }
+.p-rules li:nth-child(5n+3)::before { background: var(--sky); }
+.p-rules li:nth-child(5n+4)::before { background: var(--pink); }
+.p-rules li:nth-child(5n+5)::before { background: var(--purple); color: #fff; }
 
 /* Lobbyen på mobilen */
 .p-section { display: flex; flex-direction: column; gap: 10px; }
 .p-mates { display: flex; flex-wrap: wrap; gap: 10px; }
-.p-mate { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 6px; min-width: 72px; }
+.p-mate { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 6px; min-width: 72px; }
 .p-mate small { font-weight: 700; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Meldinger nederst, der tommelen er */
+/* Store trykkeknapper */
+.buzzer, .rl-hold { font-family: var(--font-show); font-weight: 400; letter-spacing: .02em; }
+.buzzer {
+  background: radial-gradient(circle at 35% 28%, #ff8d76, var(--tomato) 62%); color: #fff;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), 0 12px 0 #b8371f, 0 30px 50px -10px rgba(255, 99, 71, .55);
+}
+.buzzer:active { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), 0 4px 0 #b8371f; }
+.buzzer.good, .rl-hold {
+  background: radial-gradient(circle at 35% 28%, #7ff2c6, var(--mint) 62%); color: var(--ink);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 12px 0 #159a6a, 0 30px 50px -10px rgba(46, 230, 160, .45);
+}
+.buzzer.good:active, .rl-hold.held { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .4), 0 4px 0 #159a6a; }
+.react-pad { background: rgba(255, 255, 255, .05); border-color: var(--line-strong); }
+.tilt-pad { background: rgba(255, 255, 255, .05); border-color: var(--line-strong); }
+.tilt-meter { background: var(--yellow); }
+.chip-list span { background: var(--surface-2); border: 1px solid var(--line); }
+.secret-word { font-family: var(--font-show); font-weight: 400; border: 0; background: linear-gradient(180deg, #ffe14d, var(--yellow)); color: var(--ink); box-shadow: inset 0 -5px 0 #c9a600; }
+.word-card { background: linear-gradient(180deg, #ffe14d, var(--yellow)); color: var(--ink); box-shadow: inset 0 -6px 0 #c9a600; }
+.mine-phone, .bomb-mine b { color: var(--yellow); }
+.maze-phone { background: var(--surface); }
+.maze-phone.bump { background: rgba(255, 99, 71, .35); }
+.bomb-target { --btn: var(--tomato); --btn-ink: #fff; }
+.theft { background: radial-gradient(circle, #ff6347, #7a1d10); color: #fff; }
+.palette button { background: #fff; }
+
+/* Overlegg og meldinger */
+.overlay { background: rgba(12, 4, 30, .97); backdrop-filter: blur(6px); }
 .toasts { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); width: min(92vw, 480px); }
-.toast { background: var(--ink); color: var(--cream); text-align: center; }
-.toast.error { background: var(--bad); color: white; }
+.toast { background: var(--text); color: var(--ink); text-align: center; border-radius: 14px; box-shadow: var(--shadow-float); }
+.toast.error { background: var(--tomato); color: #fff; }
+.feedback-box { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border-color: var(--line-strong); box-shadow: var(--shadow-float); }
 
-/* Innlogging: figuren tar mindre plass */
-#join .builder-preview { padding: 0; }
-#join h2 { font-size: 1.2em; margin: 8px 0 0; }
-
-/* ---------- Hovedskjermen på mobil eller smal skjerm ---------- */
-/* Hindrer at noe tvinger siden bredere enn skjermen */
-body.host { grid-template-columns: minmax(0, 1fr); }
-.stage > * { min-width: 0; }
-
+/* =========================================================
+   14. Smale skjermer
+   ========================================================= */
+@media (max-width: 1100px) {
+  .lobby { grid-template-columns: 1fr; height: auto; }
+  .join-card { flex-direction: column; text-align: center; }
+}
 @media (max-width: 760px) {
   body.host { font-size: 15px; height: 100vh; height: 100dvh; --board-h: 15vh; }
   body.host.compact { --board-h: 13vh; }
   body.host.in-lobby { --board-h: 0px; overflow: auto; height: auto; min-height: 100dvh; }
 
-  /* Toppfelt: bare det viktigste, på én linje */
-  .topbar { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; flex-wrap: nowrap; }
-  .brand, .round-label, #feedback-button { display: none; }
-  .code-box { padding: 4px 10px; }
+  .topbar { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 12px; flex-wrap: nowrap; overflow: hidden; }
+  .round-label, #feedback-button { display: none; }
+  .topbar a.brand { display: inline-block; font-size: 1.05em; padding: 2px 4px; }
+  .code-box { padding: 4px 10px 6px; }
   .code-box strong { font-size: 1.35em; letter-spacing: 3px; }
   #share-button { white-space: nowrap; }
   .connection { margin-left: auto; }
+  .test-badge { font-size: .65em; padding: 4px 8px; letter-spacing: .08em; }
 
-  .stage { padding: 12px 12px calc(96px + env(safe-area-inset-bottom)); gap: 12px; }
+  .stage { padding: 12px 12px calc(150px + env(safe-area-inset-bottom)); gap: 12px; }
+  body.host.in-lobby .stage { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .stage > :first-child { margin-top: 0; }
 
-  /* Lobbyen: én kolonne */
   .lobby { grid-template-columns: minmax(0, 1fr); height: auto; gap: 12px; }
   .card { padding: 14px; }
-  .join-card { flex-direction: column; text-align: center; }
+  .join-card { flex-direction: column; align-items: center; text-align: center; }
+  .join-card .join-text { align-items: center; }
   .join-card .join-qr { width: min(220px, 62vw); }
   .join-text .row { justify-content: center; }
   .players-card { overflow: visible; }
+  .lobby-figs { min-height: 240px; gap: 8px; }
   .lobby-fig { min-width: 76px; padding: 8px; }
   .lobby-fig .kick { opacity: 1; }
   .lobby-right { max-height: none; }
   .lobby-right .pick-scroll { overflow: visible; }
 
-  /* Filtrene i én rad som kan sveipes */
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 2px 14px 6px; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
   .chip { flex: none; }
   .sort-select { margin-left: 0; width: 100%; }
   .game-pick { padding: 10px; gap: 8px; }
   .pick-main small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pick-side { flex-wrap: wrap; justify-content: flex-end; }
 
-  /* Knappene nederst: en fast stripe over hele bredden */
   .controls {
     left: 0; right: 0; bottom: var(--board-h); max-width: none;
     padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
-    justify-content: center; gap: 8px;
-    background: var(--cream);
+    justify-content: center; gap: 8px; flex-wrap: wrap; row-gap: 6px;
+    background: rgba(12, 4, 30, .92); backdrop-filter: blur(10px);
   }
   body.host.in-lobby .controls { position: fixed; bottom: 0; }
-  .controls button { padding: 12px 14px; font-size: .95em; box-shadow: none; }
+  .controls button { padding: 10px 12px 12px; font-size: .9em; }
   .controls .big-control { flex: 1 1 100%; min-height: 52px; font-size: 1.1em; }
-  .auto-pill { flex: 1 1 100%; text-align: center; padding: 6px; }
+  .auto-pill { flex: 1 1 100%; text-align: center; padding: 4px; font-size: .85em; border: 0; background: none; }
   .controls .menu { bottom: 100%; right: 12px; left: 12px; min-width: 0; }
 
-  /* Poengtavla: mindre figurer */
-  .board { gap: 4px; padding: 4px 8px 0; }
+  .board { gap: 4px; padding: 6px 8px 0; }
   .board .name { font-size: .75em; padding: 4px 0 6px; }
 
-  /* Innholdet i rundene */
   .hero h1 { font-size: clamp(2rem, 9vw, 3rem); overflow-wrap: anywhere; }
   .mid-title { font-size: clamp(1.5rem, 7vw, 2.2rem) !important; }
   .hero .rules { grid-template-columns: 1fr; }
@@ -417,497 +819,18 @@ body.host { grid-template-columns: minmax(0, 1fr); }
   .bal-scores { width: 100%; min-width: 0; }
   .ballmaze-teams { grid-template-columns: minmax(0, 1fr); }
   .maze-team-head { flex-wrap: wrap; font-size: 1em; }
+  .bm-layout { grid-template-columns: minmax(0, 1fr); }
+  .bk-teams { grid-template-columns: 1fr; }
   .planner { padding: 10px; }
   .planner-panel { max-height: calc(100dvh - 20px); }
-  .feed { top: auto; bottom: calc(var(--board-h) + 120px); right: 12px; left: 12px; align-items: center; }
-}
-@media (max-width: 760px) {
-  .topbar { overflow: hidden; }
-  .test-badge { font-size: .65em; padding: 4px 8px; letter-spacing: .08em; }
-}
-@media (max-width: 760px) {
-  /* Plass til knappestripen, så den ikke dekker innholdet */
-  .stage { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
-  body.host.in-lobby .stage { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .controls { flex-wrap: wrap; row-gap: 6px; }
-  .controls button { padding: 10px 12px; font-size: .9em; }
-  .auto-pill { padding: 4px; font-size: .85em; border: 0; background: none; }
-}
-@media (max-width: 480px) {
-  .landing-card { padding: 40px 20px; }
-  .landing-card h1 { font-size: 13vw; letter-spacing: 0; padding-right: 2px; }
-}
-
-/* ---------- Lagfarger (Ball gjennom labyrint og Labyrint) ---------- */
-.team-dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px var(--ink); flex: none; vertical-align: -2px; }
-.bm-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 20px; align-items: start; }
-.bm-board .ballmaze-svg { max-height: calc(100vh - var(--board-h, 22vh) - 190px); border-radius: 16px; }
-.team-legend { display: flex; flex-direction: column; gap: 8px; }
-.team-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); border-left: 6px solid var(--c); }
-.team-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
-.team-info b { color: var(--ink); font-family: var(--font-display); font-size: 1.1em; }
-.team-info small { color: var(--text); opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.team-status { font-weight: 800; white-space: nowrap; color: var(--muted); }
-.team-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: color-mix(in srgb, var(--c) 18%, var(--paper)); border: 2px solid var(--c); }
-.team-banner .team-dot { width: 26px; height: 26px; }
-.team-banner b { display: block; font-family: var(--font-display); font-size: 1.4em; color: var(--ink); }
-.team-banner small { color: var(--text); opacity: .85; }
-@media (max-width: 760px) {
-  .bm-layout { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* ---------- Gammel lenke: store GAMESHOW-bokstaver som tar deg til forsiden ---------- */
-.gone-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 40px 16px; min-height: 60vh; }
-.gone-screen h2 { margin: 12px 0 0; }
-.gone-screen p { margin: 0; max-width: 460px; }
-.gone-brand {
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1; letter-spacing: .04em;
-  text-decoration: none; color: var(--ink);
-  padding: 8px 12px; border-radius: 18px; transition: transform .15s;
-}
-.gone-brand:hover, .gone-brand:focus-visible { transform: scale(1.04); }
-a.brand { text-decoration: none; cursor: pointer; }
-
-/* ---------- Forsiden: host som spiller ---------- */
-#host-play-button { margin-top: 10px; }
-.landing-hint { font-size: .85em; margin: 8px 0 0; }
-
-/* ---------- Host som spiller ---------- */
-/* Hovedskjermen som bare viser: ingen knapper eller valg */
-body.display-mode .controls, body.display-mode .planner, body.display-mode .kick,
-body.display-mode .test-btn, body.display-mode .host-only { display: none !important; }
-.display-games { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; overflow: auto; }
-.display-games span { padding: 6px 12px; border-radius: 999px; background: var(--paper); border: 0; font-weight: 700; }
-.display-games span.mini { opacity: .8; font-weight: 600; }
-
-/* Host-kontrollene på mobilen (host.html i kontrollmodus inne i spill.html) */
-body.control-mode .board, body.control-mode .feed { display: none !important; }
-body.control-mode { --board-h: 0px !important; }
-body.control-mode .controls { bottom: 0 !important; }
-.control-status { text-align: center; }
-.control-status h1 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin: 6px 0; }
-
-.host-panel { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--cream); }
-.host-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--line); }
-.host-panel-head b { font-family: var(--font-display); }
-.host-panel iframe { flex: 1; width: 100%; border: 0; background: transparent; }
-.host-toggle { white-space: nowrap; }
-.host-note { padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 0; margin: 0; }
-
-/* «Velg spill videre» / «Spill flere spill» på smal skjerm: hold panelet innenfor skjermen og la det rulle */
-.planner { grid-template-columns: minmax(0, 1fr); }
-.planner-panel { min-width: 0; overflow: auto; justify-self: center; }
-@media (max-width: 760px) {
   .planner-panel .pick-scroll { max-height: none; overflow: visible; }
   .planner-panel .picker-tools { flex-wrap: wrap; }
-}
-
-/* ---------- Lobbyen: bare QR, spillerne og spillvalget ---------- */
-.join-card .join-text { align-items: flex-start; }
-/* Spillerfeltet: bare figurene, som fyller hele feltet og krymper for hver nye spiller */
-.players-card { position: relative; overflow: hidden; }
-.players-card .add-bot { position: absolute; top: 10px; right: 10px; z-index: 1; }
-.lobby-figs {
-  flex: 1; min-height: 0; display: grid; gap: 12px;
-  justify-content: center; align-content: center; justify-items: center;
-}
-.lobby-figs .lobby-fig {
-  width: var(--fig, 120px); min-width: 0; padding: calc(var(--fig, 120px) * .06);
-  gap: 2px; justify-content: center;
-}
-.lobby-figs .lobby-fig .figure-svg { width: 100%; height: auto; }
-.lobby-figs .lobby-fig span {
-  font-size: clamp(.8rem, calc(var(--fig, 120px) * .14), 2.6rem); max-width: 100%;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
-.lobby-empty { grid-column: 1 / -1; align-self: center; font-size: 1.2em; }
-@media (max-width: 760px) {
-  .players-card { overflow: hidden; }
-  .lobby-figs { min-height: 240px; }
-}
-
-/* GAMESHOW øverst: en knapp til forsiden, også på mobil */
-a.brand {
-  display: inline-block; padding: 6px 14px; border: 2px solid transparent; border-radius: 12px; background: var(--paper);
-  transition: transform .15s, border-color .15s;
-}
-a.brand:hover, a.brand:focus-visible { transform: scale(1.04); border-color: var(--accent); }
-@media (max-width: 760px) {
-  .topbar a.brand { display: inline-block; font-size: .95em; padding: 4px 10px; }
-}
-.players-card { padding-top: 64px !important; }
-.lobby-figs .lobby-fig .kick { width: clamp(16px, calc(var(--fig, 120px) * .22), 26px); height: clamp(16px, calc(var(--fig, 120px) * .22), 26px); top: -6px; right: -6px; }
-@media (max-width: 760px) {
-  .players-card { overflow: visible; }
-  .lobby-figs { gap: 8px; }
-}
-
-/* ---------- Lobbyen: større «Bli med» og «Velg spill» ---------- */
-.lobby .eyebrow { font-size: clamp(1.1rem, 1.7vw, 1.9rem); letter-spacing: .1em; }
-
-/* ---------- i-knappen i spillvelgeren og forklaringen ---------- */
-.pick-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.info-btn {
-  width: 30px; height: 30px; padding: 0; border-radius: 50%; flex: none;
-  font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 1em;
-  background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: none;
-}
-.info-btn:hover { border-color: var(--accent); color: var(--accent); }
-.info-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(31, 27, 22, .45); display: grid; place-items: center; padding: 16px; }
-.info-box { width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: var(--paper); border: 0; border-radius: 20px; padding: 20px 22px; }
-.info-box h2 { margin: 0; }
-.info-box .info-meta { color: var(--muted); margin: 8px 0 0; font-size: .95em; }
-.info-box p { font-size: 1.1em; }
-.info-box .rules { padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
-.info-box .rules li { background: var(--sand); border-radius: 12px; padding: 10px 14px; }
-
-/* ---------- Vinner ---------- */
-.winner-banner {
-  display: inline-flex; align-items: center; gap: 16px; margin: 18px auto 0; padding: 14px 30px;
-  border-radius: 22px; background: var(--yellow); color: var(--ink);
-  border: 0; box-shadow: none;
-  animation: winner-pop .5s cubic-bezier(.2, 1.4, .4, 1);
-}
-.winner-banner .trophy { font-size: 3em; line-height: 1; }
-.winner-banner span:last-child { display: flex; flex-direction: column; text-align: left; }
-.winner-banner small { text-transform: uppercase; letter-spacing: .14em; font-weight: 800; color: var(--ink); font-size: .85em; }
-.winner-banner b { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.4rem); line-height: 1.05; }
-@keyframes winner-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.winner-fig { margin-top: 10px; }
-.auction-facts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
-.auction-facts > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); min-width: 180px; }
-.auction-facts b { font-size: 1.7em; }
-.good-text { color: var(--good); }
-.bad-text { color: var(--bad); }
-
-/* ---------- F1-start: store lys på hovedskjermen ---------- */
-.f1-hero .f1-lights { gap: 2.4vw; padding: 2.2vw 2.8vw; }
-.f1-hero .f1-light { width: min(11vw, 22vh); height: min(11vw, 22vh); }
-@media (max-width: 760px) {
-  .winner-banner { padding: 10px 18px; gap: 10px; }
+  .feed { top: auto; bottom: calc(var(--board-h) + 120px); right: 12px; left: 12px; align-items: center; }
+  .winner-banner { padding: 14px 22px; gap: 10px; }
   .winner-banner .trophy { font-size: 2.2em; }
   .lobby .eyebrow { font-size: 1.05rem; }
 }
-
-/* ---------- Småmeldinger på hovedskjermen ---------- */
-.feed .item { background: var(--ink); color: var(--cream); box-shadow: none; }
-
-/* ---------- Bokstavspill ---------- */
-.bk-board { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 30px; padding: 10px; }
-.bk-word { display: flex; gap: 6px; }
-.bk-tile {
-  width: clamp(34px, 3.6vw, 64px); height: clamp(44px, 4.6vw, 80px); border-radius: 8px;
-  background: var(--paper); box-shadow: inset 0 -4px 0 rgba(31, 27, 22, .12); display: grid; place-items: center;
-  font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 2.6vw, 2.8rem); color: var(--ink);
-  border: 0; padding: 0;
+@media (max-width: 480px) {
+  .landing-card { padding: 54px 4px 20px; }
+  .landing-card h1 { font-size: 13vw; letter-spacing: 0; padding-right: 2px; }
 }
-.bk-tile.open { background: var(--blue); color: white; box-shadow: none; animation: winner-pop .35s ease-out; }
-button.bk-tile { cursor: pointer; }
-button.bk-tile:active { transform: scale(.92); }
-.bk-board.small { gap: 8px 14px; padding: 4px 0; }
-.bk-board.small .bk-word { gap: 3px; }
-.bk-board.small .bk-tile { width: 26px; height: 34px; font-size: 1.05rem; border-radius: 5px; }
-.bk-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.bk-team { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: var(--paper); border: 2px solid transparent; border-left: 8px solid var(--c); flex-wrap: wrap; }
-.bk-team.turn { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--paper)); box-shadow: none; }
-.bk-team .team-info b { color: var(--ink); }
-.bk-wins { margin-left: auto; font-family: var(--font-display); font-size: 2em; font-weight: 800; }
-.bk-turn { flex-basis: 100%; font-weight: 800; color: var(--ink); }
-.bk-myteam { --c: var(--ink); }
-.bk-myteam b { color: var(--c); }
-@media (max-width: 760px) { .bk-teams { grid-template-columns: 1fr; } }
-
-/* ---------- Lobby: «Bli med» og «Velg spill» på samme høyde, start i spillerfeltet ---------- */
-.join-card { align-items: flex-start; }
-.join-card .join-text { padding-top: 0; }
-.lobby-right > .pick-head, .join-card .eyebrow { margin-top: 0; }
-.pick-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.pick-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.pick-head-side .sort-select { width: auto; margin: 0; padding: 6px 10px; font-size: .9em; }
-.controls:empty { display: none; }
-.players-card .start-in-card { width: 100%; flex: none; min-height: 56px; font-size: 1.25em; }
-
-/* i-knappen, minuttene og Test på én linje */
-.pick-side { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
-.pick-side .minutes { white-space: nowrap; }
-
-/* Rating */
-.rating-num { display: inline-block; margin-left: 6px; font-size: .78em; font-weight: 800; color: var(--orange); white-space: nowrap; vertical-align: 1px; }
-.rate-box { margin-top: 14px; text-align: center; }
-.rate-box p { margin: 0 0 6px; }
-.stars { display: flex; justify-content: center; gap: 6px; }
-.star { width: 48px; height: 48px; padding: 0; border-radius: 12px; font-size: 1.7em; line-height: 1; background: var(--sand); color: rgba(31, 27, 22, .3); border: 0; box-shadow: none; }
-.star.on { color: var(--ink); background: var(--yellow); }
-.star:hover { color: var(--ink); }
-.info-box .rate-box { text-align: left; border-top: 1px solid var(--line); padding-top: 12px; }
-.info-box .stars { justify-content: flex-start; }
-@media (max-width: 760px) {
-  .pick-side { flex-wrap: wrap; justify-content: flex-end; }
-}
-.players-card .start-in-card { background: var(--red); }
-
-/* =====================================================================
-   Designløft: færre hvite flater, mer flate fargeblokker som i plakatene.
-   Regler: gul, rosa og oransje får mørk tekst. Blå, rød og grønn får hvit tekst.
-   ===================================================================== */
-:root {
-  --cream: #f3e7cf;
-  --paper: #f8efdc;   /* bare for felt man skriver i og overlegg */
-  --sand: #e8d6b0;
-  --tan: #ead9b4;     /* standardkort */
-  --blue-2: #3767d6;  /* rader inne i blå blokker */
-  --surface: var(--tan);
-}
-html, body { background: var(--cream); }
-
-/* Standardkort og paneler: varm sandfarge, ikke hvit */
-.panel, .card { background: var(--tan); }
-input, select, textarea { background: var(--paper); border-color: transparent; }
-input:focus, select:focus, textarea:focus { background: var(--paper); border-color: var(--ink); }
-button.secondary, .btn-link.secondary { background: var(--sand); }
-button.secondary:hover:not(:disabled) { background: #dcc69a; }
-
-/* Bølgekant brukt som dekor */
-.wave-top { position: relative; }
-
-/* ---------- Forsiden ---------- */
-.landing-card { background: transparent; padding: 64px 0 24px; border-radius: 0; overflow: visible; }
-.landing-card::before { top: 0; border-radius: 0; }
-.landing-card h1 { font-size: clamp(3.4rem, 13vw, 7.5rem); letter-spacing: -.01em; }
-.landing-subtitle { margin-top: 8px; }
-.landing-actions { background: var(--yellow); border-radius: 26px; padding: 24px; margin-top: 32px; }
-.landing-actions label.muted { color: var(--ink); font-weight: 800; }
-.landing-actions .code-input { background: var(--cream); }
-.landing-divider { margin: 22px 0 18px; }
-#host-button { background: var(--blue); color: white; width: 100%; padding: 16px; }
-#host-play-button { background: var(--ink); color: var(--cream); width: 100%; padding: 16px; }
-
-/* ---------- Hovedskjermen ---------- */
-a.brand { background: transparent; padding-left: 0; }
-.board {
-  background: var(--ink);
-  position: relative;
-  overflow: visible;
-}
-.board::before {
-  content: ""; position: absolute; left: 0; right: 0; top: -11px; height: 12px;
-  background: var(--ink);
-  -webkit-mask: var(--wave) bottom / 40px 12px repeat-x; mask: var(--wave) bottom / 40px 12px repeat-x;
-  transform: scaleY(-1);
-}
-.board .name { color: var(--cream); }
-
-/* Lobby: tre store fargeblokker */
-.players-card { background: var(--pink); }
-.players-card .add-bot { background: var(--cream); }
-.lobby-fig, .lobby-figs .lobby-fig { background: rgba(255, 255, 255, .35); }
-.lobby-empty { color: var(--ink); }
-.lobby-right { background: var(--blue); color: white; }
-.lobby-right .eyebrow, .lobby-right h2 { color: white; }
-.lobby-right .muted, .lobby-right .pick-main small, .lobby-right .minutes { color: rgba(255, 255, 255, .78); }
-.lobby-right .pick-scroll h3 { color: var(--yellow); }
-.lobby-right .game-pick { background: rgba(255, 255, 255, .1); opacity: .55; }
-.lobby-right .game-pick.on { background: var(--blue-2); opacity: 1; }
-.lobby-right .game-pick input { accent-color: var(--yellow); }
-.lobby-right .badges .badge { background: rgba(255, 255, 255, .18); color: white; }
-.lobby-right .badges .badge.team { background: var(--yellow); color: var(--ink); }
-.lobby-right .badges .badge.warn { background: var(--red); color: white; }
-.lobby-right button.secondary, .lobby-right .chip { background: var(--cream); color: var(--ink); }
-.lobby-right .chip.active { background: var(--yellow); color: var(--ink); }
-.lobby-right .sort-select { background: var(--cream); }
-.lobby-right .info-btn { background: transparent; color: white; border: 2px solid rgba(255, 255, 255, .55); }
-.lobby-right .rating-num { color: var(--yellow); }
-.lobby-right .pick-scroll { scrollbar-color: rgba(255, 255, 255, .35) transparent; }
-.display-games span { background: var(--blue-2); color: white; }
-.host-note { background: var(--tan); }
-
-/* Spillvelgeren i overlegg («Velg spill videre») og infoboksen */
-.planner-panel, .info-box { background: var(--cream); }
-.planner-panel .game-pick { background: var(--tan); }
-.info-box .rules li { background: var(--tan); }
-
-/* Intro: reglene som fargeblokker */
-.hero .rules li { border-left: 0; background: var(--yellow); color: var(--ink); font-weight: 600; }
-.hero .rules li:nth-child(4n+2) { background: var(--pink); }
-.hero .rules li:nth-child(4n+3) { background: var(--green); color: white; }
-.hero .rules li:nth-child(4n+4) { background: var(--orange); color: var(--ink); }
-.plan-strip span { background: var(--tan); }
-
-/* Vanlige blokker i rundene */
-.team { background: var(--tan); border-color: transparent; }
-.team.active { background: var(--yellow); border-color: transparent; }
-.vault .slot-box { background: var(--tan); border-color: transparent; }
-.animal-list span { background: var(--yellow); border: 0; }
-.bal-score, .bomb-row { background: var(--tan); }
-.team-row, .bk-team { background: var(--tan); }
-.auction-facts > div { background: var(--tan); border: 0; }
-.zoom-frame, .tegn-board { border-color: var(--ink); }
-
-/* ---------- Mobilen ---------- */
-.p-top { background: var(--blue); color: white; }
-.p-top .who b { color: white; }
-.p-top button.secondary { background: var(--blue-2); color: white; }
-.p-main h1 { color: var(--ink); }
-#join { background: var(--pink); }
-#join label, #join h2 { color: var(--ink); }
-#join .muted { color: rgba(31, 27, 22, .75); }
-#join button.secondary { background: rgba(255, 255, 255, .45); }
-#join button[type=submit] { background: var(--ink); color: var(--cream); }
-.waiting { background: var(--yellow); }
-.waiting h1 { color: var(--ink); }
-.waiting .muted { color: rgba(31, 27, 22, .75); }
-.waiting .big-number { color: var(--ink); }
-.p-tag { background: var(--red); color: white; }
-.p-rules li { border: 0; background: var(--yellow); }
-.p-rules li:nth-child(4n+2) { background: var(--pink); }
-.p-rules li:nth-child(4n+3) { background: var(--green); color: white; }
-.p-rules li:nth-child(4n+4) { background: var(--orange); }
-.p-rules li::before { content: none; }
-.p-mate { background: var(--tan); border: 0; }
-.p-progress { background: var(--sand); }
-.react-pad { background: var(--tan); border-color: rgba(31, 27, 22, .25); }
-.tilt-pad { background: var(--tan); border-color: transparent; }
-.chip-list span { background: var(--tan); border: 0; }
-.overlay { background: var(--cream); }
-.p-main .panel { background: var(--tan); }
-.join-card { background: var(--yellow); }
-.join-card button.secondary, .join-card .btn-link.secondary { background: var(--cream); }
-.choice-row .swatch { box-shadow: inset 0 0 0 2px rgba(31, 27, 22, .18); }
-#join .choice-row button.secondary { background: rgba(255, 255, 255, .4); }
-.vault .slots .slot-box:nth-child(4n+1) { background: var(--yellow); }
-.vault .slots .slot-box:nth-child(4n+2) { background: var(--pink); }
-.vault .slots .slot-box:nth-child(4n+3) { background: var(--orange); }
-.vault .slots .slot-box:nth-child(4n+4) { background: var(--green); color: white; }
-.vault .slots .slot-box .rule { color: inherit; opacity: .8; }
-
-/* =====================================================================
-   Game show-løft: dybde, lys og scene.
-   - Knapper og blokker har en «kant» nederst (3D), som buzzere og podier
-   - Logo og store titler i en tung, rund showskrift med kontur og 3D-skygge
-   - Solstråler bak titlene, lyspærer rundt vinneren, mørk scene på poengtavla
-   ===================================================================== */
-:root {
-  --font-show: "Titan One", "Bricolage Grotesque", system-ui, sans-serif;
-  --ledge: inset 0 -5px 0 rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .22);
-  --ledge-sm: inset 0 -3px 0 rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .22);
-  --lift: 0 18px 34px -22px rgba(31, 27, 22, .55);
-  --yellow-hi: #ffd24a;
-  --rays: repeating-conic-gradient(from 0deg, rgba(247, 189, 29, .22) 0deg 9deg, rgba(247, 189, 29, 0) 9deg 18deg);
-}
-
-/* Bakgrunn: varm krem med et diskret rasterpunkt-mønster i kantene */
-body { position: relative; }
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(rgba(31, 27, 22, .09) 1.3px, transparent 1.6px) 0 0 / 16px 16px;
-  -webkit-mask: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, #000 100%);
-  mask: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, #000 100%);
-}
-
-/* ---------- Knapper med 3D-kant ---------- */
-button, .btn-link { box-shadow: var(--ledge); padding-bottom: 14px; }
-button.small, .btn-link.small, .chip, .test-btn, .info-btn, .kick, .star { box-shadow: var(--ledge-sm); padding-bottom: 9px; }
-.chip, .test-btn { padding-bottom: 7px; }
-.info-btn, .kick, .star, .tegn-color, .swatch, .die, .seq-pad, .seq-btn, .bk-tile, .palette button, .grid .cell, .num-grid button { padding-bottom: 0 !important; }
-button:active:not(:disabled), .btn-link:active { transform: translateY(3px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .2); }
-button.secondary, .btn-link.secondary { box-shadow: var(--ledge-sm); }
-.feedback-link, a.brand, .option { box-shadow: none; }
-.controls .big-control, .landing-actions .row button, #host-button, #host-play-button, .players-card .start-in-card { box-shadow: var(--ledge), var(--lift); }
-
-/* ---------- Kort og blokker: lett løftet fra papiret ---------- */
-.card, .panel, .waiting, #join, .landing-actions, .winner-banner { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .07), var(--lift); }
-.p-main .panel, .hero .rules li, .p-rules li { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .08); }
-
-/* ---------- Quiz: svaralternativer som showknapper ---------- */
-.option { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .2), var(--lift); font-size: 1.05em; }
-.option .letter { background: white; color: var(--ink); font-family: var(--font-show); font-weight: 400; }
-.option:nth-child(1) .letter { color: var(--red); }
-.option:nth-child(2) .letter { color: var(--blue); }
-.option:nth-child(3) .letter { color: var(--orange); }
-.option:nth-child(4) .letter { color: var(--green); }
-
-/* ---------- Showskrift ---------- */
-.landing-card h1, .brand, .gone-brand, .hero h1:not(.mid-title), .p-intro h1, .winner-banner b, .big-number, .code-box strong, .now-big, .mine-big {
-  font-family: var(--font-show); font-weight: 400; letter-spacing: .01em;
-}
-/* Logoen: konturert og «utskåret» i 3D */
-.logo-letters span {
-  display: inline-block;
-  -webkit-text-stroke: .06em var(--ink); paint-order: stroke fill;
-  text-shadow: 0 .04em 0 var(--ink), 0 .08em 0 var(--ink), 0 .1em 0 var(--ink);
-}
-.landing-card h1.logo-letters span:nth-child(odd) { transform: rotate(-3deg); }
-.landing-card h1.logo-letters span:nth-child(even) { transform: rotate(3deg) translateY(-.04em); }
-.brand .logo-letters span { -webkit-text-stroke: 0; text-shadow: none; }
-
-/* Store titler: gul fyll, mørk kontur og 3D-skygge */
-.hero h1:not(.mid-title), .p-intro h1 {
-  color: var(--yellow-hi);
-  -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill;
-  text-shadow: 0 .05em 0 var(--ink), 0 .1em 0 var(--ink);
-  line-height: 1.08; margin-bottom: .25em;
-}
-.mid-title { font-weight: 800; }
-.hero .round-no {
-  display: inline-block; background: var(--red); color: white; padding: 6px 14px; border-radius: 999px;
-  font-size: .85em; letter-spacing: .16em; box-shadow: var(--ledge-sm);
-}
-.big-number { -webkit-text-stroke: 0; }
-
-/* Solstråler bak titlene (roterer sakte) */
-.hero, .landing-card { position: relative; isolation: isolate; }
-.hero::before, .landing-card .logo-letters::before { content: none; }
-.hero:has(h1:not(.mid-title))::before, .landing-card::after {
-  content: ""; position: absolute; z-index: -1; pointer-events: none;
-  left: 50%; top: 0; width: min(1100px, 160vw); aspect-ratio: 1; translate: -50% -42%;
-  background: var(--rays);
-  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
-  animation: rays 90s linear infinite;
-}
-.landing-card::after { top: 190px; width: min(900px, 180vw); }
-@keyframes rays { to { rotate: 360deg; } }
-@media (prefers-reduced-motion: reduce) { .hero::before, .landing-card::after { animation: none; } }
-
-/* ---------- Toppstripen på hovedskjermen: mørk som en TV-studio-bar ---------- */
-.topbar { background: var(--ink); color: var(--cream); }
-.topbar .round-label { color: var(--cream); }
-.topbar button.secondary { background: #3a342c; color: var(--cream); }
-.topbar .brand { font-size: 1.45em; }
-.code-box { box-shadow: var(--ledge-sm); }
-.code-box strong { letter-spacing: 4px; font-size: 1.7em; }
-.connection { box-shadow: 0 0 0 3px rgba(23, 149, 74, .35); }
-
-/* ---------- Poengtavla: scene med spotlys ---------- */
-.board {
-  background:
-    radial-gradient(ellipse 18% 90% at 20% 0%, rgba(255, 236, 190, .1), transparent 70%),
-    radial-gradient(ellipse 18% 90% at 50% 0%, rgba(255, 236, 190, .12), transparent 70%),
-    radial-gradient(ellipse 18% 90% at 80% 0%, rgba(255, 236, 190, .1), transparent 70%),
-    linear-gradient(#2a241d, var(--ink));
-}
-.board .pillar { box-shadow: inset 0 4px 0 rgba(255, 255, 255, .3), inset -8px 0 0 rgba(0, 0, 0, .12); }
-
-/* ---------- Vinneren: lyspærer rundt banneret ---------- */
-.winner-banner { position: relative; background: var(--red); color: white; border-radius: 26px; padding: 18px 34px; }
-.winner-banner small { color: var(--yellow-hi); }
-.winner-banner b { color: white; -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--ink); }
-.winner-banner::after {
-  content: ""; position: absolute; inset: 7px; border-radius: 20px; pointer-events: none;
-  border: 6px dotted #ffe9a8; animation: bulbs 1s steps(2) infinite;
-}
-@keyframes bulbs { 50% { border-color: #ffffff; filter: drop-shadow(0 0 4px #ffd24a); } }
-
-/* ---------- Lobbyen ---------- */
-.join-card .eyebrow, .lobby-right .eyebrow, .players-card .eyebrow { font-family: var(--font-show); font-weight: 400; letter-spacing: .04em; }
-.lobby .eyebrow { font-family: var(--font-show); font-weight: 400; letter-spacing: .04em; }
-.lobby-right .game-pick.on { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
-.join-card .join-qr { box-shadow: 0 0 0 6px var(--ink); }
-
-/* ---------- Mobilen ---------- */
-.p-top { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18); }
-.p-intro h1 { font-size: 2.4rem; }
-.waiting h1 { font-family: var(--font-show); font-weight: 400; }
-.p-tag { box-shadow: var(--ledge-sm); }
-.buzzer, .rl-hold { font-family: var(--font-show); font-weight: 400; letter-spacing: .02em; }
-body { background: transparent !important; }
-.landing-card h1 { font-size: clamp(2.6rem, 10.5vw, 6.6rem); white-space: nowrap; }

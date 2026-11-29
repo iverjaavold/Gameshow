@@ -1,11 +1,11 @@
 /* Felles stil for hovedskjerm og mobil */
 :root {
-  --bg: #f7efdf;
-  --bg2: #fffaf0;
-  --panel: rgba(31, 27, 22, .07);
-  --line: rgba(31, 27, 22, .18);
-  --text: #1f1b16;
-  --muted: rgba(31, 27, 22, .65);
+  --bg: #14082e;
+  --bg2: #22104a;
+  --panel: rgba(255, 255, 255, .07);
+  --line: rgba(255, 255, 255, .18);
+  --text: #fff8ec;
+  --muted: rgba(255, 255, 255, .65);
   --good: #17954a;
   --bad: #e2302a;
   --opt-a: #e2302a;
@@ -32,7 +32,7 @@ button {
 }
 button:active { transform: scale(.96); }
 button:disabled { opacity: .4; cursor: default; transform: none; }
-button.secondary { background: rgba(31, 27, 22, .14); color: var(--text); }
+button.secondary { background: rgba(255, 255, 255, .14); color: var(--text); }
 button.pink { background: var(--pink); color: white; }
 button.good { background: var(--good); color: white; }
 button.bad { background: var(--bad); color: white; }
@@ -43,7 +43,7 @@ input, select {
   padding: 12px 14px;
   border-radius: 12px;
   border: 2px solid var(--line);
-  background: rgba(31, 27, 22, .08);
+  background: rgba(255, 255, 255, .08);
   color: var(--text);
   width: 100%;
 }
@@ -65,13 +65,13 @@ h1, h2, h3 { margin: 0 0 .4em; }
   display: inline-block;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(31, 27, 22, .14);
+  background: rgba(255, 255, 255, .14);
   font-size: .85em;
   font-weight: 700;
 }
 .tag.yellow { background: var(--yellow); color: var(--ink, #1f1b16); }
 .tag.pink { background: var(--pink); }
-.tag.warn { background: #fbd9d6; color: #9c1d18; }
+.tag.warn { background: rgba(255, 99, 71, .2); color: #b8371f; }
 .big-number { font-size: 5rem; font-weight: 900; color: var(--accent); line-height: 1; }
 .countdown { font-variant-numeric: tabular-nums; font-weight: 900; }
 .countdown.low { color: var(--bad); }
@@ -103,14 +103,14 @@ h1, h2, h3 { margin: 0 0 .4em; }
 .option:nth-child(3) { background: var(--opt-c); }
 .option:nth-child(4) { background: var(--opt-d); }
 .option.dim { opacity: .3; }
-.option.correct { outline: 5px solid white; box-shadow: 0 0 30px rgba(31, 27, 22, .6); }
+.option.correct { outline: 5px solid white; }
 .option.mine { outline: 4px dashed white; }
 
 /* Rutenett (runde 3) */
 .grid {
   display: grid;
   gap: 4px;
-  background: rgba(31, 27, 22, .1);
+  background: rgba(255, 255, 255, .1);
   padding: 4px;
   border-radius: 12px;
   aspect-ratio: 1;
@@ -137,11 +137,11 @@ h1, h2, h3 { margin: 0 0 .4em; }
   place-items: center;
   padding: 0;
 }
-.die.empty { background: rgba(31, 27, 22, .12); color: var(--muted); border: 2px dashed var(--line); }
+.die.empty { background: rgba(255, 255, 255, .12); color: var(--muted); border: 2px dashed var(--line); }
 .die.small { width: 44px; height: 44px; font-size: 1.3rem; }
 
 /* Livsbar (runde 8) */
-.hpbar { height: 14px; border-radius: 7px; background: rgba(31, 27, 22, .15); overflow: hidden; }
+.hpbar { height: 14px; border-radius: 7px; background: rgba(255, 255, 255, .15); overflow: hidden; }
 .hpbar > div { height: 100%; background: var(--good); transition: width .5s; }
 .hpbar.low > div { background: var(--bad); }
 
@@ -149,7 +149,7 @@ h1, h2, h3 { margin: 0 0 .4em; }
 
 /* F1-lys (reaksjonstest) – felles for hovedskjerm og mobil */
 .f1-lights { display: flex; gap: 14px; justify-content: center; padding: 18px; background: var(--ink, #1f1b16); border-radius: 22px; width: fit-content; margin: 10px auto; }
-.f1-light { width: 70px; height: 70px; border-radius: 50%; background: #4a2420; box-shadow: none; transition: background .05s; }
+.f1-light { width: 70px; height: 70px; border-radius: 50%; background: #3a1430; box-shadow: none; transition: background .05s; }
 .f1-light.on { background: var(--red, #e2302a); box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
 
 /* Tilbakemelding */
@@ -161,7 +161,7 @@ h1, h2, h3 { margin: 0 0 .4em; }
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(31, 27, 22, .45);
+  background: rgba(8, 3, 24, .72);
 }
 .feedback-box {
   width: min(480px, 100%);
@@ -182,7 +182,7 @@ h1, h2, h3 { margin: 0 0 .4em; }
   padding: 12px 14px;
   border-radius: 12px;
   border: 2px solid var(--line);
-  background: rgba(31, 27, 22, .08);
+  background: rgba(255, 255, 255, .08);
   color: var(--text);
   width: 100%;
   resize: vertical;
@@ -213,16 +213,16 @@ h1, h2, h3 { margin: 0 0 .4em; }
   background: rgba(247, 240, 224, .92);
   color: var(--accent);
   border: 2px solid var(--yellow);
-  box-shadow: 0 8px 24px rgba(31, 27, 22, .2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .4);
   font-weight: 800;
   animation: pausePulse 1.6s ease-in-out infinite;
 }
 button.pause-chip { cursor: pointer; font: inherit; font-weight: 800; }
 .pause-chip b { text-transform: uppercase; letter-spacing: 2px; }
 .pause-bars { width: 14px; height: 16px; border-left: 5px solid currentColor; border-right: 5px solid currentColor; }
-.pause-go { color: var(--text); background: var(--surface-strong, rgba(31, 27, 22, .1)); padding: 4px 10px; border-radius: 999px; font-size: .9em; }
+.pause-go { color: var(--text); background: var(--surface-strong, rgba(255, 255, 255, .1)); padding: 4px 10px; border-radius: 999px; font-size: .9em; }
 body.player .pause-chip { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
-@keyframes pausePulse { 50% { box-shadow: 0 0 0 6px rgba(247, 189, 29, .35), 0 8px 24px rgba(31, 27, 22, .2); } }
+@keyframes pausePulse { 50% { box-shadow: 0 0 0 6px rgba(247, 189, 29, .35), 0 8px 24px rgba(0, 0, 0, .4); } }
 /* Fryst skjerm: alle animasjoner står stille, og innholdet dempes litt */
 body.paused *:not(.pause-chip):not(.pause-chip *) { animation-play-state: paused !important; }
 body.paused #stage, body.paused .board, body.paused #main { filter: saturate(.55) brightness(.8); transition: filter .3s; }
@@ -239,7 +239,7 @@ body.paused #main { pointer-events: none; }
 
 /* ---------- Nye minispill (felles) ---------- */
 .seq-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0; }
-.seq-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(31, 27, 22, .4); }
+.seq-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .4); }
 .seq-dot.empty { background: transparent; border-style: dashed; }
 .maze-svg { display: block; width: 100%; height: auto; }
 
@@ -259,6 +259,6 @@ body.paused #main { pointer-events: none; }
 @keyframes boom { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
 /* ---------- Rødt lys ---------- */
-.rl-progress { position: relative; height: 22px; border-radius: 999px; background: rgba(31, 27, 22, .1); overflow: hidden; }
+.rl-progress { position: relative; height: 22px; border-radius: 999px; background: rgba(255, 255, 255, .1); overflow: hidden; }
 .rl-progress > div { height: 100%; width: 0; background: var(--green); border-radius: 999px; transition: width .15s linear; }
-.rl-progress span { position: absolute; right: 8px; top: 2px; font-size: .7em; font-weight: 900; color: var(--ink); }
+.rl-progress span { position: absolute; right: 8px; top: 2px; font-size: .7em; font-weight: 900; color: var(--text); }
