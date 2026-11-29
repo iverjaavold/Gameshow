@@ -1193,7 +1193,7 @@ class Game {
 // ---------- Figur ----------
 
 const FIGURE_OPTIONS = {
-  color: ["#ff5a5a", "#ff9f40", "#ffd84d", "#5ad16a", "#3fc6e0", "#5a7bff", "#b35aff", "#ff5aa5"],
+  color: ["#e2302a", "#f26a1f", "#f7bd1d", "#17954a", "#1fa3a3", "#2054c8", "#7a4fc9", "#f59ac6"],
   body: ["rund", "firkant", "trekant", "blob"],
   eyes: ["glad", "kul", "sint", "søvnig"],
   hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn"]
