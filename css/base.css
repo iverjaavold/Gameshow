@@ -1,8 +1,8 @@
 /* Grunnstil og layout */
 :root {
-  --blue: #101537;
-  --yellow: #ffd84d;
-  --pink: #ff5aa5;
+  --blue: #2054c8;
+  --yellow: #f7bd1d;
+  --pink: #f59ac6;
 }
 
 * {
@@ -12,8 +12,8 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--blue);
-  color: white;
+  background: #f7efdf;
+  color: #1f1b16;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -28,21 +28,21 @@ body {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: linear-gradient(145deg, #1b2257, #101537);
+  background: #f7efdf;
   text-align: center;
 }
 
 .landing-card {
   width: min(680px, 100%);
   padding: 56px 30px;
-  border: 1px solid rgba(255,255,255,.18);
+  border: 1px solid rgba(31, 27, 22, .18);
   border-radius: 25px;
-  background: rgba(255,255,255,.05);
+  background: rgba(31, 27, 22, .05);
 }
 
 .landing-card h1 {
   margin: 0;
-  color: var(--yellow);
+  color: var(--accent);
   font-size: clamp(3rem, 11vw, 6rem);
   line-height: 1;
   letter-spacing: 3px;
@@ -76,18 +76,18 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  color: rgba(255,255,255,.5);
+  color: rgba(31, 27, 22, .5);
 }
 .landing-divider::before,
 .landing-divider::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: rgba(255,255,255,.2);
+  background: rgba(31, 27, 22, .2);
 }
 
 .error-text {
   min-height: 1.2em;
-  color: #ff8a8a;
+  color: var(--red);
   font-weight: 700;
 }

@@ -279,7 +279,7 @@
       const h = Math.round(8 + p.height * Math.max(20, maxPx));
       return `<div class="slot ${p.connected ? "" : "offline"}">
         <div class="fig">${figureSvg(p.figure, p.upgrades, { size: 64, crown: p.crown })}</div>
-        <div class="pillar" style="height:${h}px"></div>
+        <div class="pillar" style="height:${h}px;background:${esc((p.figure && p.figure.color) || "")}"></div>
         <div class="name">${esc(p.name)}</div>
       </div>`;
     }).join("");
@@ -422,7 +422,7 @@
     const status = view.displays
       ? `📺 Hovedskjermen er koblet til.`
       : `📺 Ingen hovedskjerm ennå. Åpne lenken på en TV/PC, eller la noen trykke «Bli hovedskjermen» når de blir med.`;
-    return `<p class="host-note">${status} <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--yellow)">Lenke til hovedskjermen</a></p>`;
+    return `<p class="host-note">${status} <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--accent)">Lenke til hovedskjermen</a></p>`;
   }
 
   function stageLobby() {
@@ -752,7 +752,7 @@
       if (g.event) info = `<div class="event">${esc(g.event)}</div>`;
       if (g.fastest) info += `<p class="center muted">Raskest: ${esc(g.fastest.name)} (${g.fastest.seconds} s)</p>`;
     } else {
-      info = `<p class="center muted">${g.answered} / ${g.totalPlayers} har svart${g.kingName ? ` · Konge: <b style="color:var(--yellow)">${esc(g.kingName)}</b>` : ""}</p>`;
+      info = `<p class="center muted">${g.answered} / ${g.totalPlayers} har svart${g.kingName ? ` · Konge: <b style="color:var(--accent)">${esc(g.kingName)}</b>` : ""}</p>`;
     }
     return `<div class="col" style="gap:18px">${questionBlock(g.question, { counter: `${g.index}/${g.total}` })}${info}</div>`;
   }
@@ -878,7 +878,7 @@
           <h2>Lag ${i + 1}</h2>
           ${g.step !== "qual" ? `<span style="font-size:1.6em">${"🟡".repeat(g.wins[i])}${"⚪".repeat(Math.max(0, g.winsNeeded - g.wins[i]))}</span>` : ""}
         </div>
-        <p>Mester: <b style="color:var(--yellow)">${g.champions[i] ? esc(g.champions[i]) : "–"}</b></p>
+        <p>Mester: <b style="color:var(--accent)">${g.champions[i] ? esc(g.champions[i]) : "–"}</b></p>
         <div class="figs">${teamFigs(t)}</div>
       </div>`).join("");
     let middle = "";
@@ -939,10 +939,10 @@
           <div class="hpbar ${pct < 30 ? "low" : ""}" style="width:100%"><div style="width:${pct}%"></div></div>
           <small class="muted">⚔️ ${f.atk} · 🛡️ ${f.def}</small>
         </div>`;
-      }).join(`<div style="font-size:2em;font-weight:900;color:var(--pink)">VS</div>`);
+      }).join(`<div style="font-size:2em;font-weight:900;color:var(--red)">VS</div>`);
       return `<div class="panel">
         <div class="row" style="flex-wrap:nowrap">${fighters}</div>
-        <p class="center" style="min-height:2.6em">${d.done ? `<b style="color:var(--yellow)">${esc(d.winnerName)} vinner!</b>` : esc(d.last ? d.last.text : "Klar til kamp!")}</p>
+        <p class="center" style="min-height:2.6em">${d.done ? `<b style="color:var(--accent)">${esc(d.winnerName)} vinner!</b>` : esc(d.last ? d.last.text : "Klar til kamp!")}</p>
       </div>`;
     }).join("");
     const status = g.step === "choose"
@@ -1127,7 +1127,7 @@
       return head + `<div class="big-number center">${countdown(g.endsAt)}</div>` + progress(g.answered, g.totalPlayers, "har svart");
     }
     const rows = g.rows.map(r => [`${r.place}.`, `<b>${esc(r.name)}</b>`, formatNumber(r.value), r.points ? `+${r.points}` : ""]);
-    return head + `<p class="center" style="font-size:1.6em">Fasit: <b style="color:var(--yellow)">${formatNumber(g.answer)} ${esc(g.unit)}</b></p>` +
+    return head + `<p class="center" style="font-size:1.6em">Fasit: <b style="color:var(--accent)">${formatNumber(g.answer)} ${esc(g.unit)}</b></p>` +
       (rows.length ? resultTable(["", "Spiller", "Gjetning", "Poeng"], rows) : `<p class="center muted">Ingen svarte.</p>`);
   }
 
@@ -1173,7 +1173,7 @@
 
   // ---------- Nye minispill ----------
 
-  const SEQ_COLORS = ["#ff4d4d", "#3fa2ff", "#4fd17a", "#ffd84d"];
+  const SEQ_COLORS = ["#e2302a", "#2054c8", "#17954a", "#f7bd1d"];
 
   function guessFigs(players) {
     return `<div class="row" style="justify-content:center;gap:14px">${players.map(p => `<div class="col zoom-player" style="align-items:center;gap:2px">

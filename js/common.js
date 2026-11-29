@@ -218,7 +218,7 @@ const GS = (function() {
   // ---------- Figurer ----------
 
   const FIGURE_OPTIONS = {
-    color: ["#ff5a5a", "#ff9f40", "#ffd84d", "#5ad16a", "#3fc6e0", "#5a7bff", "#b35aff", "#ff5aa5"],
+    color: ["#e2302a", "#f26a1f", "#f7bd1d", "#17954a", "#1fa3a3", "#2054c8", "#7a4fc9", "#f59ac6"],
     body: ["rund", "firkant", "trekant", "blob"],
     eyes: ["glad", "kul", "sint", "søvnig"],
     hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn"]
@@ -378,12 +378,12 @@ const GS = (function() {
     const { W, H, tiles } = grid;
     let walls = "";
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tiles[y * W + x]) walls += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
-    const dots = balls.filter(Boolean).map(b => `<circle cx="${b.x}" cy="${b.y}" r="0.3" fill="${b.color || "#ffd84d"}" stroke="#fff" stroke-width="0.07"/>`).join("");
+    const dots = balls.filter(Boolean).map(b => `<circle cx="${b.x}" cy="${b.y}" r="0.3" fill="${b.color || "#f7bd1d"}" stroke="#1f1b16" stroke-width="0.07"/>`).join("");
     // Målet: rutete målflagg (ikke en farge, så det ikke forveksles med et lag)
     const gx = goal.x - 0.42, gy = goal.y - 0.42, q = 0.21;
-    let flag = `<rect x="${gx}" y="${gy}" width="0.84" height="0.84" fill="#fff"/>`;
+    let flag = `<rect x="${gx}" y="${gy}" width="0.84" height="0.84" fill="#fff" stroke="#1f1b16" stroke-width="0.04"/>`;
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) flag += `<rect x="${gx + i * q}" y="${gy + j * q}" width="${q}" height="${q}" fill="#111"/>`;
-    return `<svg class="ballmaze-svg" viewBox="0 0 ${W} ${H}"><g fill="#5a6bd8">${walls}</g>${flag}${dots}</svg>`;
+    return `<svg class="ballmaze-svg" viewBox="0 0 ${W} ${H}"><g fill="#1f1b16">${walls}</g>${flag}${dots}</svg>`;
   }
 
   // Pause-skjerm over alt annet. Hosten får en knapp for å fortsette.
@@ -519,7 +519,7 @@ const GS = (function() {
   // Gammel eller ukjent lenke: de store GAMESHOW-bokstavene tar deg til forsiden, der du kan lage et nytt spill.
   function goneHtml(heading, text) {
     return `<div class="gone-screen">
-      <a class="gone-brand" href="./" title="Til forsiden – lag et nytt spill">GAMESHOW</a>
+      <a class="gone-brand" href="./" title="Til forsiden – lag et nytt spill" aria-label="GAMESHOW"><span class="logo-letters"><span>G</span><span>A</span><span>M</span><span>E</span><span>S</span><span>H</span><span>O</span><span>W</span></span></a>
       <h2>${esc(heading)}</h2>
       ${text ? `<p class="muted">${esc(text)}</p>` : ""}
       <p class="muted">Trykk på <b>GAMESHOW</b> for å gå til forsiden og starte et nytt spill.</p>

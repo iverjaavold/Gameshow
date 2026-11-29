@@ -1047,7 +1047,7 @@
         body = `<p class="big">${esc(g.guesserName)} sa ${g.lastGuess === "higher" ? "HØYERE" : "LAVERE"}. Snu kortet!</p>
           <div class="stand-sit">${roundBtn("Riktig", "result", { ok: true }, "good")}${roundBtn("Feil", "result", { ok: false }, "bad")}</div>`;
       }
-      return `<h1>Høyere eller lavere</h1><p>Potten: <b class="big" style="color:var(--yellow)">${g.myPot}</b> · ${g.guesses}/${g.maxGuesses}</p>
+      return `<h1>Høyere eller lavere</h1><p>Potten: <b class="big" style="color:var(--accent)">${g.myPot}</b> · ${g.guesses}/${g.maxGuesses}</p>
         <p>${hist}</p>${body}
         <p class="muted">Riktig: +100. Feil: potten halveres.</p>`;
     }
@@ -1143,7 +1143,7 @@
 
   // ---------- Nye minispill ----------
 
-  const SEQ_COLORS = ["#ff4d4d", "#3fa2ff", "#4fd17a", "#ffd84d"];
+  const SEQ_COLORS = ["#e2302a", "#2054c8", "#17954a", "#f7bd1d"];
   const SEQ_NAMES = ["Rød", "Blå", "Grønn", "Gul"];
 
   // Sender uten å vente og uten feilmelding (hyppige oppdateringer som ballposisjon og tegnestreker)
@@ -1455,15 +1455,15 @@
     const ctx = canvas.getContext("2d");
     const P = v => 300 + v * 270;
     const tg = balTarget(g, t);
-    ctx.fillStyle = "#16205a";
+    ctx.fillStyle = "#efe4cd";
     ctx.fillRect(0, 0, 600, 600);
-    ctx.fillStyle = "#4fd17a";
+    ctx.fillStyle = "#17954a";
     ctx.beginPath();
     ctx.arc(P(tg.x), P(tg.y), 14, 0, Math.PI * 2);
     ctx.fill();
     const pts = document.getElementById("bal-points");
     if (pts && pts.textContent !== String(g.points)) pts.textContent = g.points;
-    ctx.fillStyle = "#ffd84d";
+    ctx.fillStyle = "#e2302a";
     ctx.beginPath();
     ctx.arc(P(bal.x), P(bal.y), 26, 0, Math.PI * 2);
     ctx.fill();
