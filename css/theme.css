@@ -492,3 +492,50 @@ a.brand:hover, a.brand:focus-visible { transform: scale(1.04); border-color: var
   .players-card { overflow: visible; }
   .lobby-figs { gap: 8px; }
 }
+
+/* ---------- Lobbyen: større «Bli med» og «Velg spill» ---------- */
+.lobby .eyebrow { font-size: clamp(1.1rem, 1.7vw, 1.9rem); letter-spacing: .1em; }
+
+/* ---------- i-knappen i spillvelgeren og forklaringen ---------- */
+.pick-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.info-btn {
+  width: 30px; height: 30px; padding: 0; border-radius: 50%; flex: none;
+  font-family: Georgia, serif; font-style: italic; font-weight: 700; font-size: 1em;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: none;
+}
+.info-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+.info-overlay { position: fixed; inset: 0; z-index: 80; background: rgba(5, 7, 25, .75); display: grid; place-items: center; padding: 16px; }
+.info-box { width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow: auto; background: linear-gradient(180deg, #1a2058, #12173f); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+.info-box h2 { margin: 0; }
+.info-box .info-meta { color: var(--muted); margin: 8px 0 0; font-size: .95em; }
+.info-box p { font-size: 1.1em; }
+.info-box .rules { padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.info-box .rules li { background: var(--surface); border-radius: 12px; padding: 10px 14px; }
+
+/* ---------- Vinner ---------- */
+.winner-banner {
+  display: inline-flex; align-items: center; gap: 16px; margin: 18px auto 0; padding: 14px 30px;
+  border-radius: 22px; background: linear-gradient(100deg, rgba(255, 216, 77, .2), rgba(255, 90, 165, .2));
+  border: 2px solid var(--yellow); box-shadow: 0 0 40px rgba(255, 216, 77, .25);
+  animation: winner-pop .5s cubic-bezier(.2, 1.4, .4, 1);
+}
+.winner-banner .trophy { font-size: 3em; line-height: 1; }
+.winner-banner span:last-child { display: flex; flex-direction: column; text-align: left; }
+.winner-banner small { text-transform: uppercase; letter-spacing: .14em; font-weight: 800; color: var(--yellow); font-size: .85em; }
+.winner-banner b { font-family: var(--font-display); font-size: clamp(1.8rem, 4vw, 3.4rem); line-height: 1.05; }
+@keyframes winner-pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.winner-fig { margin-top: 10px; }
+.auction-facts { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+.auction-facts > div { display: flex; flex-direction: column; gap: 4px; padding: 14px 22px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); min-width: 180px; }
+.auction-facts b { font-size: 1.7em; }
+.good-text { color: var(--good); }
+.bad-text { color: var(--bad); }
+
+/* ---------- F1-start: store lys på hovedskjermen ---------- */
+.f1-hero .f1-lights { gap: 2.4vw; padding: 2.2vw 2.8vw; }
+.f1-hero .f1-light { width: min(11vw, 22vh); height: min(11vw, 22vh); }
+@media (max-width: 760px) {
+  .winner-banner { padding: 10px 18px; gap: 10px; }
+  .winner-banner .trophy { font-size: 2.2em; }
+  .lobby .eyebrow { font-size: 1.05rem; }
+}

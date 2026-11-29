@@ -14,6 +14,7 @@ const { GAMES, ALL_IDS, leaderPowerFor, roundClass, isAvailable } = require("./r
 const plan = require("./plan");
 
 let nextId = 1;
+const FINAL_ID = "r10"; // finalen: alltid med, alltid sist
 
 class Game {
   constructor(code, opts = {}) {
@@ -306,7 +307,7 @@ class Game {
   setSelection(ids) {
     if (this.phase !== "lobby") throw new GameError("Spillene velges i lobbyen.");
     if (!Array.isArray(ids)) throw new GameError("Ugyldig valg.");
-    this.selection = ALL_IDS.filter(id => ids.includes(id));
+    this.selection = ALL_IDS.filter(id => ids.includes(id) || id === FINAL_ID);
     this.changed();
   }
 
@@ -337,8 +338,11 @@ class Game {
   replan(ids) {
     if (!Array.isArray(ids)) throw new GameError("Ugyldig valg.");
     const done = this.plan.slice(0, this.index + 1);
-    const chosen = ALL_IDS.filter(id => ids.includes(id) && !(GAMES[id].big && done.includes(id)));
-    const rest = plan.buildPlan(chosen);
+    // Finalen er alltid med og kommer alltid sist (også når flere spill legges til etter den)
+    const chosen = ALL_IDS.filter(id => id === FINAL_ID || (ids.includes(id) && !(GAMES[id].big && done.includes(id))));
+    let rest = plan.buildPlan(chosen);
+    // Er finalen spilt (eller pågår), og ingen andre spill er valgt, spilles den ikke én gang til alene
+    if (rest.every(id => id === FINAL_ID) && done.includes(FINAL_ID)) rest = [];
     this.plan = done.concat(rest);
     this.selection = chosen;
 
@@ -453,7 +457,8 @@ class Game {
       this.shopOpen = false;
       this.addFeed("Shopen er stengt.");
     }
-    this.playerList.forEach(p => { p.roundBase = 0; });
+    this.playerList.forEach(p => { p.roundBase = 0; p.scoreAtStart = p.score; });
+    this.roundWinners = [];
     const participants = this.playerList.map(p => p.id);
     const options = {
       leaderChoice: this.leaderChoices[i],
@@ -471,6 +476,7 @@ class Game {
     if (this.phase !== "round") return;
     this.clearRoundTimers();
     this.roundSummary = this.round.summary ? this.round.summary() : [];
+    this.roundWinners = this.findRoundWinners();
     this.crownId = null;
     this.phase = "roundEnd";
 
@@ -482,6 +488,18 @@ class Game {
     }
     this.setPhaseAuto(() => this.continueAfterRound(), config.ROUND_END_SECONDS);
     this.changed();
+  }
+
+  // Den (eller de) som fikk flest poeng i spillet som nettopp er ferdig (før betting og lederrente)
+  findRoundWinners() {
+    // Runden kan selv si hvem som vant (f.eks. auksjonen, der vinneren kan tape poeng på kjøpet)
+    if (this.round && this.round.winnerIds) {
+      return this.round.winnerIds().map(id => this.getPlayer(id)).filter(Boolean).map(p => ({ id: p.id, name: p.name }));
+    }
+    const gains = this.playerList.map(p => ({ id: p.id, name: p.name, gain: p.score - (p.scoreAtStart ?? p.score) }));
+    const best = Math.max(0, ...gains.map(g => g.gain));
+    if (best <= 0) return [];
+    return gains.filter(g => g.gain === best).map(g => ({ id: g.id, name: g.name }));
   }
 
   forceEndRound() {
@@ -981,13 +999,14 @@ class Game {
         crown: this.crownId === p.id
       })),
       plan: this.plan.map(id => ({ id, title: GAMES[id].title, mini: !GAMES[id].big })),
-      summary: this.phase === "roundEnd" ? this.roundSummary : null
+      summary: this.phase === "roundEnd" ? this.roundSummary : null,
+      winners: this.phase === "roundEnd" ? this.roundWinners : null
     };
 
     if (this.phase !== "results" || !this.testMode) {
       view.games = ALL_IDS.filter(id => !GAMES[id].paused).map(id => {
         const g = GAMES[id];
-        return { id, title: g.title, desc: g.desc, minutes: g.minutes, big: !!g.big, type: g.type, recommended: g.recommended || null,
+        return { id, title: g.title, desc: g.desc, rules: g.rules || [], minutes: g.minutes, final: id === FINAL_ID, big: !!g.big, type: g.type, recommended: g.recommended || null,
           format: g.format || "individuell", tags: g.tags || [],
           missing: isAvailable(id) ? null : g.needs || "noe" };
       });
@@ -1054,6 +1073,7 @@ class Game {
       paused: this.paused,
       round: this.roundInfo(),
       autoAt: this.phaseAutoAt,
+      winners: this.phase === "roundEnd" ? (this.roundWinners || []).map(w => w.name) : null,
       me: {
         id: player.id,
         name: player.name,

@@ -571,8 +571,12 @@
       case "buyTeammate": return mainBuy();
       case "leaderPower": return mainLeaderPower();
       case "round": return mainRound();
-      case "roundEnd":
-        return waiting(`${esc(view.round.title)} er ferdig`, `Du har ${view.me.score} poeng.`);
+      case "roundEnd": {
+        const w = view.winners || [];
+        const iWon = w.includes(view.me.name);
+        const head = iWon ? "Du vant! 🏆" : w.length ? `🏆 ${w.map(esc).join(" og ")} vant` : `${esc(view.round.title)} er ferdig`;
+        return waiting(head, `${esc(view.round.title)} er ferdig. Du har ${view.me.score} poeng.`);
+      }
       case "results": {
         const r = view.results;
         return waiting(r.place === 1 ? "Du vant! 🏆" : `Du ble nr. ${r.place} av ${r.total}`, `Vinner: ${esc(r.winner)} · Du endte på ${view.me.score} poeng.`);
@@ -798,13 +802,16 @@
         ${amountForm("auksjon-bid", "auksjon", g.max, g.myBid, `Ditt bud (maks ${g.max})`)}`;
     }
     if (g.won) return waiting("Du vant auksjonen! 🎉", `Du betalte ${g.paid} poeng. Pakken inneholdt ${esc(g.prize)}.`);
-    return waiting("Auksjonen er avgjort", g.myBid ? "Du vant ikke denne gangen." : "Du bød ikke.");
+    const r = g.result || {};
+    if (!r.winner) return waiting("Ingen bød", `Pakken inneholdt ${esc(r.prize || "")}.`);
+    return waiting(`🏆 ${esc(r.winner)} vant auksjonen`, `${esc(r.winner)} betalte ${r.paid} poeng. Pakken inneholdt ${esc(r.prize)}.`);
   }
 
   function roundReaksjon(g) {
     if (g.step === "running") {
       if (g.reported) return waiting("Registrert!", "Venter på de andre …");
-      return `${GS.lightsHtml(g.timing)}
+      // Lysene vises bare på hovedskjermen. Tiden måles fortsatt her (se GS.onFrame over).
+      return `<p class="center big">👀 Se på hovedskjermen!</p>
         <div class="react-pad" data-react>Trykk her når lysene slukker!</div>
         <p class="center muted">Tyvstart gir −100 poeng.</p>`;
     }

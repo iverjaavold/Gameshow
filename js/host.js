@@ -106,6 +106,15 @@
 
   document.addEventListener("click", e => {
     if (displayMode || !view) return; // hovedskjermen i visningsmodus kan ikke styre noe
+    const info = e.target.closest("[data-info]");
+    if (info) {
+      e.preventDefault();
+      return showGameInfo(info.dataset.info);
+    }
+    if (e.target.closest("[data-info-close]") || e.target.classList.contains("info-overlay")) {
+      document.querySelectorAll(".info-overlay").forEach(el => el.remove());
+      return;
+    }
     const shareBtn = e.target.closest("[data-share]");
     if (shareBtn) return GS.shareGame(code, shareBtn);
     const btn = e.target.closest("[data-send]");
@@ -163,6 +172,22 @@
       if (ids) setSelection(ids.slice());
     }
   });
+
+  // Forklaringen på et spill (i-knappen i spillvelgeren)
+  function showGameInfo(id) {
+    const g = (view.games || []).find(x => x.id === id);
+    if (!g) return;
+    document.querySelectorAll(".info-overlay").forEach(el => el.remove());
+    const el = document.createElement("div");
+    el.className = "info-overlay";
+    el.innerHTML = `<div class="info-box">
+      <div class="row" style="justify-content:space-between"><h2>${esc(g.title)}</h2><button class="secondary small" data-info-close>Lukk</button></div>
+      <p class="info-meta">${g.big ? "Stor runde" : "Minirunde"} · ${g.format === "lag" ? "👥 Lag" : "🙋 Individuelt"} · ca. ${g.minutes} min${g.recommended ? ` · anbefalt ${g.recommended}+ spillere` : ""}</p>
+      <p>${esc(g.desc)}</p>
+      ${g.rules && g.rules.length ? `<ul class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
+    </div>`;
+    document.body.appendChild(el);
+  }
 
   function flashInfo(text) {
     const item = document.createElement("div");
@@ -395,7 +420,6 @@
           <span class="tag yellow">ca. ${view.estimatedMinutes} min</span>
         </div>
         ${pickerButtons()}
-        <p class="muted" style="margin:0">Appen setter opp rekkefølgen selv, og finalen kommer alltid sist. Trykk <b>▶ Test</b> for å prøve ett spill alene med bots.</p>
         ${gamePicker([], { test: true })}
       </div>
     </div>`;
@@ -423,6 +447,8 @@
   }
 
   function setSelection(ids) {
+    const final = view.games && view.games.find(g => g.final && !g.missing);
+    if (final && !ids.includes(final.id)) ids = ids.concat(final.id);
     pendingSelection = ids;
     drawStage();
     drawPlanner();
@@ -455,8 +481,8 @@
     const selected = new Set(currentSelection());
     const locked = new Set(lockedIds);
     const card = g => {
-      const isLocked = locked.has(g.id) || !!g.missing;
-      const on = selected.has(g.id);
+      const isLocked = locked.has(g.id) || !!g.missing || g.final;
+      const on = selected.has(g.id) || g.final;
       const badges = [
         `<span class="badge ${g.format === "lag" ? "team" : ""}">${g.format === "lag" ? "👥 Lag" : "🙋 Individuelt"}</span>`,
         ...g.tags.map(t => `<span class="badge">${TAG_LABELS[t] || t}</span>`),
@@ -466,10 +492,12 @@
         <label class="pick-main">
           <input type="checkbox" data-pick="${g.id}" ${on ? "checked" : ""} ${isLocked ? "disabled" : ""}>
           <span class="grow"><b>${esc(g.title)}</b>
-            <small>${g.missing ? `Mangler ${esc(g.missing)} – se README` : isLocked ? "Spilt eller pågår nå" : esc(g.desc)}</small>
+            ${g.missing ? `<small>Mangler ${esc(g.missing)} – se README</small>` : g.final ? `<small>Finalen er alltid med og kommer alltid sist</small>` : isLocked ? `<small>Spilt eller pågår nå</small>` : ""}
             <span class="badges">${badges}</span></span>
         </label>
-        <div class="pick-side"><span class="minutes">${g.minutes} min</span>
+        <div class="pick-side">
+          <button class="info-btn" data-info="${g.id}" title="Om spillet" aria-label="Om ${esc(g.title)}">i</button>
+          <span class="minutes">${g.minutes} min</span>
           ${opts.test && !g.missing ? `<button class="test-btn" data-send="${attr({ type: "testGame", data: { id: g.id } })}" title="Spill bare dette spillet nå, med bots">▶ Test</button>` : ""}</div>
       </div>`;
     };
@@ -517,7 +545,7 @@
         ${pickerButtons()}
         ${gamePicker(u.locked)}
         <div class="row" style="justify-content:flex-end">
-          <button class="big-control" ${chosen.length ? "" : "disabled"} data-send="${attr({ type: "setUpcoming", data: { ids: chosen } })}">▶ Fortsett med ${chosen.length} spill</button>
+          <button class="big-control" ${chosen.some(id => id !== "r10") ? "" : "disabled"} data-send="${attr({ type: "setUpcoming", data: { ids: chosen } })}">▶ Fortsett med ${chosen.filter(id => id !== "r10").length} spill + finalen</button>
         </div>
       </div>`);
       return;
@@ -591,6 +619,13 @@
     </div>`;
   }
 
+  // Stor, tydelig vinner-linje
+  function winnerBanner(names) {
+    if (!names || !names.length) return "";
+    const label = names.length > 1 ? "Vinnere" : "Vinner";
+    return `<div class="winner-banner"><span class="trophy">🏆</span><span><small>${label}</small><b>${names.map(esc).join(" og ")}</b></span></div>`;
+  }
+
   function stageRoundEnd() {
     const lines = view.summary && view.summary.length
       ? `<ul class="rules">${view.summary.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
@@ -598,6 +633,7 @@
     return `<div class="hero">
       <div class="round-no">Spill ${view.round.number} av ${view.round.total} er ferdig</div>
       <h1>${esc(view.round.title)}</h1>
+      ${winnerBanner((view.winners || []).map(w => w.name))}
       ${lines}
       <p class="muted" style="margin-top:20px">Søylene viser stillingen. Lederrente og catch-up er regnet ut i bakgrunnen.</p>
     </div>${planStrip()}`;
@@ -616,7 +652,7 @@
       ? `<div class="center host-only">${button("↩ Tilbake til lobbyen – test et annet spill", "backToLobby", {}, "big-control")}</div>` : "";
     return `<div class="hero">
       <div class="round-no">${view.testMode ? "Testen er ferdig" : "Spillet er over"}</div>
-      <h1>${esc(res[0].name)} vinner!</h1>
+      ${winnerBanner([res[0].name])}
     </div>${back}
     <div class="podium">${step(res[1], 120)}${step(res[0], 180)}${step(res[2], 80)}</div>
     ${rest ? `<ul class="rules" style="max-width:500px;margin:0 auto">${rest}</ul>` : ""}`;
@@ -1023,13 +1059,25 @@
         <div class="big-number">${countdown(g.endsAt)}</div>
         ${progress(g.bidsPlaced, g.totalPlayers, "har budt")}</div>`;
     }
-    return `<div class="hero"><div class="gift">🔨</div><h1 class="mid-title">Auksjonen er avgjort!</h1>
-      <p class="muted" style="font-size:1.3em">Hvem som vant og hva pakken inneholdt, er hemmelig.</p></div>`;
+    const r = g.result || {};
+    if (!r.winner) {
+      return `<div class="hero"><div class="gift">🔨</div><h1 class="mid-title">Ingen bød!</h1>
+        <p style="font-size:1.5em">Pakken inneholdt <b>${esc(r.prize || "")}</b>.</p></div>`;
+    }
+    const p = view.players.find(x => x.id === r.winnerId);
+    return `<div class="hero"><div class="round-no">Auksjonen er avgjort</div>
+      ${winnerBanner([r.winner])}
+      ${p ? `<div class="winner-fig">${figureSvg(p.figure, p.upgrades, { size: 130 })}</div>` : ""}
+      <div class="auction-facts">
+        <div><span class="muted">Pakken inneholdt</span><b>🎁 ${esc(r.prize)}</b></div>
+        <div><span class="muted">Kjøpt for</span><b>🔨 ${r.paid} poeng</b></div>
+        <div><span class="muted">Gevinst</span><b class="${r.net >= 0 ? "good-text" : "bad-text"}">${r.net >= 0 ? "+" : ""}${r.net} poeng</b></div>
+      </div></div>`;
   }
 
   function roundReaksjon(g) {
     if (g.step === "running") {
-      return `<div class="hero"><div class="round-no">Reaksjonstest</div>
+      return `<div class="hero f1-hero"><div class="round-no">Reaksjonstest</div>
         ${lightsHtml(g.timing)}
         <p style="font-size:1.6em">Trykk på mobilen når lysene slukker!</p>
         <p class="muted">Tyvstart gir −100 poeng.</p></div>`;
@@ -1040,7 +1088,8 @@
       r.falseStart ? "TYVSTART" : r.ms === null ? "Trykket ikke" : `${r.ms} ms`,
       r.points ? `${r.points > 0 ? "+" : ""}${r.points}` : ""
     ]);
-    return title("Reaksjonstider", "Reaksjonstest") + resultTable(["", "Spiller", "Tid", "Poeng"], rows);
+    const fastest = g.rows.find(r => !r.falseStart && r.ms !== null);
+    return title("Reaksjonstider", "Reaksjonstest") + (fastest ? winnerBanner([fastest.name]) : "") + resultTable(["", "Spiller", "Tid", "Poeng"], rows);
   }
 
   function roundEstimat(g) {
