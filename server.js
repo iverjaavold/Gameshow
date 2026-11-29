@@ -16,6 +16,7 @@ const zlib = require("zlib");
 const crypto = require("crypto");
 const config = require("./game/config");
 const { Game, GameError } = require("./game/game");
+const ratings = require("./game/ratings");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
@@ -306,3 +307,15 @@ const server = http.createServer((req, res) => {
 server.listen(PORT, () => {
   console.log(`Gameshow kjører på http://localhost:${PORT}`);
 });
+
+// Ny rating i ett spill: vis det nye snittet i alle åpne spill med en gang
+ratings.onChange(() => games.forEach(game => game.refresh()));
+
+// Lagre ratinger som venter før serveren stopper (Render sender SIGTERM ved deploy og når den sovner)
+let stopping = false;
+["SIGTERM", "SIGINT"].forEach(signal => process.on(signal, async () => {
+  if (stopping) return;
+  stopping = true;
+  const timeout = setTimeout(() => process.exit(0), 8000);
+  try { await ratings.flush(); } finally { clearTimeout(timeout); process.exit(0); }
+}));

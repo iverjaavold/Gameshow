@@ -8,3 +8,8 @@ services:
     startCommand: node server.js
     healthCheckPath: /healthz
     autoDeploy: true
+    envVars:
+      - key: GIST_ID
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
