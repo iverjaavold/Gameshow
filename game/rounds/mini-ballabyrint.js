@@ -19,10 +19,10 @@ const R = 0.28; // ballens radius i flis-enheter
 
 // Lagfarger: navn og farge i den rekkefølgen lagene lages
 const TEAM_COLORS = [
-  { name: "Blå", hex: "#2054c8" }, { name: "Rød", hex: "#e2302a" }, { name: "Grønn", hex: "#17954a" },
-  { name: "Gul", hex: "#f7bd1d" }, { name: "Lilla", hex: "#7a4fc9" }, { name: "Oransje", hex: "#f26a1f" },
-  { name: "Rosa", hex: "#f59ac6" }, { name: "Turkis", hex: "#1fa3a3" }, { name: "Grå", hex: "#8a8174" },
-  { name: "Brun", hex: "#8a5a32" }
+  { name: "Blå", hex: "#00bfff" }, { name: "Rød", hex: "#ff6347" }, { name: "Grønn", hex: "#2ee6a0" },
+  { name: "Gul", hex: "#ffd700" }, { name: "Lilla", hex: "#b26bff" }, { name: "Oransje", hex: "#ff9f1c" },
+  { name: "Rosa", hex: "#ff69b4" }, { name: "Hvit", hex: "#f5f0ff" }, { name: "Grå", hex: "#9a8fb8" },
+  { name: "Brun", hex: "#c48a5a" }
 ];
 
 class BallMazeRound extends Round {

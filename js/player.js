@@ -1143,7 +1143,7 @@
 
   // ---------- Nye minispill ----------
 
-  const SEQ_COLORS = ["#e2302a", "#2054c8", "#17954a", "#f7bd1d"];
+  const SEQ_COLORS = ["#ff6347", "#00bfff", "#ffd700", "#ff69b4"];
   const SEQ_NAMES = ["Rød", "Blå", "Grønn", "Gul"];
 
   // Sender uten å vente og uten feilmelding (hyppige oppdateringer som ballposisjon og tegnestreker)
@@ -1455,15 +1455,15 @@
     const ctx = canvas.getContext("2d");
     const P = v => 300 + v * 270;
     const tg = balTarget(g, t);
-    ctx.fillStyle = "#efe4cd";
+    ctx.fillStyle = "#22104a";
     ctx.fillRect(0, 0, 600, 600);
-    ctx.fillStyle = "#17954a";
+    ctx.fillStyle = "#2ee6a0";
     ctx.beginPath();
     ctx.arc(P(tg.x), P(tg.y), 14, 0, Math.PI * 2);
     ctx.fill();
     const pts = document.getElementById("bal-points");
     if (pts && pts.textContent !== String(g.points)) pts.textContent = g.points;
-    ctx.fillStyle = "#e2302a";
+    ctx.fillStyle = "#ffd700";
     ctx.beginPath();
     ctx.arc(P(bal.x), P(bal.y), 26, 0, Math.PI * 2);
     ctx.fill();

@@ -13,7 +13,7 @@ const { pick } = require("../util");
 const text = require("../text");
 
 const C = config.BOKSTAV;
-const TEAMS = [{ name: "Blå", hex: "#2054c8" }, { name: "Rød", hex: "#e2302a" }];
+const TEAMS = [{ name: "Blå", hex: "#00bfff" }, { name: "Rød", hex: "#ff6347" }];
 
 class LetterRound extends Round {
   start() {

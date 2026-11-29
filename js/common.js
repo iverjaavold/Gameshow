@@ -218,7 +218,7 @@ const GS = (function() {
   // ---------- Figurer ----------
 
   const FIGURE_OPTIONS = {
-    color: ["#e2302a", "#f26a1f", "#f7bd1d", "#17954a", "#1fa3a3", "#2054c8", "#7a4fc9", "#f59ac6"],
+    color: ["#ffd700", "#ff6347", "#8a2be2", "#00bfff", "#ff69b4", "#ff9f1c", "#2ee6a0", "#f5f0ff"],
     body: ["rund", "firkant", "trekant", "blob"],
     eyes: ["glad", "kul", "sint", "søvnig"],
     hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn"]
@@ -378,12 +378,12 @@ const GS = (function() {
     const { W, H, tiles } = grid;
     let walls = "";
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (tiles[y * W + x]) walls += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`;
-    const dots = balls.filter(Boolean).map(b => `<circle cx="${b.x}" cy="${b.y}" r="0.3" fill="${b.color || "#f7bd1d"}" stroke="#1f1b16" stroke-width="0.07"/>`).join("");
+    const dots = balls.filter(Boolean).map(b => `<circle cx="${b.x}" cy="${b.y}" r="0.3" fill="${b.color || "#ffd700"}" stroke="#fff" stroke-width="0.07"/>`).join("");
     // Målet: rutete målflagg (ikke en farge, så det ikke forveksles med et lag)
     const gx = goal.x - 0.42, gy = goal.y - 0.42, q = 0.21;
     let flag = `<rect x="${gx}" y="${gy}" width="0.84" height="0.84" fill="#fff" stroke="#1f1b16" stroke-width="0.04"/>`;
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2) flag += `<rect x="${gx + i * q}" y="${gy + j * q}" width="${q}" height="${q}" fill="#111"/>`;
-    return `<svg class="ballmaze-svg" viewBox="0 0 ${W} ${H}"><g fill="#1f1b16">${walls}</g>${flag}${dots}</svg>`;
+    return `<svg class="ballmaze-svg" viewBox="0 0 ${W} ${H}"><g fill="#3a1d7a">${walls}</g>${flag}${dots}</svg>`;
   }
 
   // Pause-skjerm over alt annet. Hosten får en knapp for å fortsette.
@@ -391,7 +391,7 @@ const GS = (function() {
   function bombColor(heat) {
     const h = Math.max(0, Math.min(1, heat || 0));
     const mix = (a, b) => Math.round(a + (b - a) * h);
-    return `rgb(${mix(46, 255)}, ${mix(50, 40)}, ${mix(72, 40)})`;
+    return `rgb(${mix(92, 255)}, ${mix(70, 99)}, ${mix(150, 71)})`;
   }
   function bombSvg(heat, opts = {}) {
     const boom = opts.boom;
