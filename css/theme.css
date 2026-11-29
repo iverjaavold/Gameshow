@@ -779,3 +779,135 @@ a.brand { background: transparent; padding-left: 0; }
 .vault .slots .slot-box:nth-child(4n+3) { background: var(--orange); }
 .vault .slots .slot-box:nth-child(4n+4) { background: var(--green); color: white; }
 .vault .slots .slot-box .rule { color: inherit; opacity: .8; }
+
+/* =====================================================================
+   Game show-løft: dybde, lys og scene.
+   - Knapper og blokker har en «kant» nederst (3D), som buzzere og podier
+   - Logo og store titler i en tung, rund showskrift med kontur og 3D-skygge
+   - Solstråler bak titlene, lyspærer rundt vinneren, mørk scene på poengtavla
+   ===================================================================== */
+:root {
+  --font-show: "Titan One", "Bricolage Grotesque", system-ui, sans-serif;
+  --ledge: inset 0 -5px 0 rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .22);
+  --ledge-sm: inset 0 -3px 0 rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .22);
+  --lift: 0 18px 34px -22px rgba(31, 27, 22, .55);
+  --yellow-hi: #ffd24a;
+  --rays: repeating-conic-gradient(from 0deg, rgba(247, 189, 29, .22) 0deg 9deg, rgba(247, 189, 29, 0) 9deg 18deg);
+}
+
+/* Bakgrunn: varm krem med et diskret rasterpunkt-mønster i kantene */
+body { position: relative; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(rgba(31, 27, 22, .09) 1.3px, transparent 1.6px) 0 0 / 16px 16px;
+  -webkit-mask: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, #000 100%);
+  mask: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, #000 100%);
+}
+
+/* ---------- Knapper med 3D-kant ---------- */
+button, .btn-link { box-shadow: var(--ledge); padding-bottom: 14px; }
+button.small, .btn-link.small, .chip, .test-btn, .info-btn, .kick, .star { box-shadow: var(--ledge-sm); padding-bottom: 9px; }
+.chip, .test-btn { padding-bottom: 7px; }
+.info-btn, .kick, .star, .tegn-color, .swatch, .die, .seq-pad, .seq-btn, .bk-tile, .palette button, .grid .cell, .num-grid button { padding-bottom: 0 !important; }
+button:active:not(:disabled), .btn-link:active { transform: translateY(3px); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .2); }
+button.secondary, .btn-link.secondary { box-shadow: var(--ledge-sm); }
+.feedback-link, a.brand, .option { box-shadow: none; }
+.controls .big-control, .landing-actions .row button, #host-button, #host-play-button, .players-card .start-in-card { box-shadow: var(--ledge), var(--lift); }
+
+/* ---------- Kort og blokker: lett løftet fra papiret ---------- */
+.card, .panel, .waiting, #join, .landing-actions, .winner-banner { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .07), var(--lift); }
+.p-main .panel, .hero .rules li, .p-rules li { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .08); }
+
+/* ---------- Quiz: svaralternativer som showknapper ---------- */
+.option { box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .2), inset 0 2px 0 rgba(255, 255, 255, .2), var(--lift); font-size: 1.05em; }
+.option .letter { background: white; color: var(--ink); font-family: var(--font-show); font-weight: 400; }
+.option:nth-child(1) .letter { color: var(--red); }
+.option:nth-child(2) .letter { color: var(--blue); }
+.option:nth-child(3) .letter { color: var(--orange); }
+.option:nth-child(4) .letter { color: var(--green); }
+
+/* ---------- Showskrift ---------- */
+.landing-card h1, .brand, .gone-brand, .hero h1:not(.mid-title), .p-intro h1, .winner-banner b, .big-number, .code-box strong, .now-big, .mine-big {
+  font-family: var(--font-show); font-weight: 400; letter-spacing: .01em;
+}
+/* Logoen: konturert og «utskåret» i 3D */
+.logo-letters span {
+  display: inline-block;
+  -webkit-text-stroke: .06em var(--ink); paint-order: stroke fill;
+  text-shadow: 0 .04em 0 var(--ink), 0 .08em 0 var(--ink), 0 .1em 0 var(--ink);
+}
+.landing-card h1.logo-letters span:nth-child(odd) { transform: rotate(-3deg); }
+.landing-card h1.logo-letters span:nth-child(even) { transform: rotate(3deg) translateY(-.04em); }
+.brand .logo-letters span { -webkit-text-stroke: 0; text-shadow: none; }
+
+/* Store titler: gul fyll, mørk kontur og 3D-skygge */
+.hero h1:not(.mid-title), .p-intro h1 {
+  color: var(--yellow-hi);
+  -webkit-text-stroke: .05em var(--ink); paint-order: stroke fill;
+  text-shadow: 0 .05em 0 var(--ink), 0 .1em 0 var(--ink);
+  line-height: 1.08; margin-bottom: .25em;
+}
+.mid-title { font-weight: 800; }
+.hero .round-no {
+  display: inline-block; background: var(--red); color: white; padding: 6px 14px; border-radius: 999px;
+  font-size: .85em; letter-spacing: .16em; box-shadow: var(--ledge-sm);
+}
+.big-number { -webkit-text-stroke: 0; }
+
+/* Solstråler bak titlene (roterer sakte) */
+.hero, .landing-card { position: relative; isolation: isolate; }
+.hero::before, .landing-card .logo-letters::before { content: none; }
+.hero:has(h1:not(.mid-title))::before, .landing-card::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  left: 50%; top: 0; width: min(1100px, 160vw); aspect-ratio: 1; translate: -50% -42%;
+  background: var(--rays);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%); mask: radial-gradient(circle, #000 18%, transparent 62%);
+  animation: rays 90s linear infinite;
+}
+.landing-card::after { top: 190px; width: min(900px, 180vw); }
+@keyframes rays { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .hero::before, .landing-card::after { animation: none; } }
+
+/* ---------- Toppstripen på hovedskjermen: mørk som en TV-studio-bar ---------- */
+.topbar { background: var(--ink); color: var(--cream); }
+.topbar .round-label { color: var(--cream); }
+.topbar button.secondary { background: #3a342c; color: var(--cream); }
+.topbar .brand { font-size: 1.45em; }
+.code-box { box-shadow: var(--ledge-sm); }
+.code-box strong { letter-spacing: 4px; font-size: 1.7em; }
+.connection { box-shadow: 0 0 0 3px rgba(23, 149, 74, .35); }
+
+/* ---------- Poengtavla: scene med spotlys ---------- */
+.board {
+  background:
+    radial-gradient(ellipse 18% 90% at 20% 0%, rgba(255, 236, 190, .1), transparent 70%),
+    radial-gradient(ellipse 18% 90% at 50% 0%, rgba(255, 236, 190, .12), transparent 70%),
+    radial-gradient(ellipse 18% 90% at 80% 0%, rgba(255, 236, 190, .1), transparent 70%),
+    linear-gradient(#2a241d, var(--ink));
+}
+.board .pillar { box-shadow: inset 0 4px 0 rgba(255, 255, 255, .3), inset -8px 0 0 rgba(0, 0, 0, .12); }
+
+/* ---------- Vinneren: lyspærer rundt banneret ---------- */
+.winner-banner { position: relative; background: var(--red); color: white; border-radius: 26px; padding: 18px 34px; }
+.winner-banner small { color: var(--yellow-hi); }
+.winner-banner b { color: white; -webkit-text-stroke: .04em var(--ink); paint-order: stroke fill; text-shadow: 0 .06em 0 var(--ink); }
+.winner-banner::after {
+  content: ""; position: absolute; inset: 7px; border-radius: 20px; pointer-events: none;
+  border: 6px dotted #ffe9a8; animation: bulbs 1s steps(2) infinite;
+}
+@keyframes bulbs { 50% { border-color: #ffffff; filter: drop-shadow(0 0 4px #ffd24a); } }
+
+/* ---------- Lobbyen ---------- */
+.join-card .eyebrow, .lobby-right .eyebrow, .players-card .eyebrow { font-family: var(--font-show); font-weight: 400; letter-spacing: .04em; }
+.lobby .eyebrow { font-family: var(--font-show); font-weight: 400; letter-spacing: .04em; }
+.lobby-right .game-pick.on { box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18); }
+.join-card .join-qr { box-shadow: 0 0 0 6px var(--ink); }
+
+/* ---------- Mobilen ---------- */
+.p-top { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .18); }
+.p-intro h1 { font-size: 2.4rem; }
+.waiting h1 { font-family: var(--font-show); font-weight: 400; }
+.p-tag { box-shadow: var(--ledge-sm); }
+.buzzer, .rl-hold { font-family: var(--font-show); font-weight: 400; letter-spacing: .02em; }
+body { background: transparent !important; }
+.landing-card h1 { font-size: clamp(2.6rem, 10.5vw, 6.6rem); white-space: nowrap; }
