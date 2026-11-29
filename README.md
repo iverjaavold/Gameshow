@@ -52,12 +52,11 @@ Vil du spille selv, trykk «📱 Åpne mobilvisning» i lobbyen. Da åpnes mobil
 Du kan også trykke **«+ Legg til bot»** i lobbyen. Bots spiller alle lekene med tilfeldige svar,
 så hele spillet kan testes av én person. Bots kan fjernes med ✕ før spillet starter.
 
-### Sortere og filtrere spillene
+### Velge spill i lobbyen
 
-Over spillisten i lobbyen (og i «Velg spill videre») kan du vise bare lagspill, individuelle spill, store runder,
-minirunder, quiz, kreative spill, spill som skjer i rommet, reaksjon, strategi, spill der man vipper mobilen,
-eller korte spill (3 min eller mindre). Du kan også sortere etter tid eller navn.
-«Velg viste» og «Fjern viste» gjelder bare spillene som vises. Kategoriene står i `game/rounds/index.js`.
+Over spillisten i lobbyen (og i «Velg spill videre») finnes bare «Velg alle», «Fjern alle», «Lagre oppsett»
+og (når noe er lagret) en liste over lagrede oppsett. Spillerfeltet viser bare figurene med navn, og de blir
+mindre for hver nye spiller, så alle får plass.
 
 ## Spillene
 

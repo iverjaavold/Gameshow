@@ -136,14 +136,6 @@
       setSelection([...set]);
       return;
     }
-    const filter = e.target.closest("[data-filter]");
-    if (filter) {
-      picker.filter = filter.dataset.filter;
-      store(PICKER_KEY, { filter: picker.filter, sort: picker.sort });
-      drawStage();
-      drawPlanner();
-      return;
-    }
     if (e.target.closest("[data-save-setup]")) {
       const name = prompt("Navn på oppsettet:", "Mitt oppsett");
       if (!name) return;
@@ -163,13 +155,6 @@
       if (box.checked) set.add(box.dataset.pick);
       else set.delete(box.dataset.pick);
       setSelection([...set]);
-      return;
-    }
-    if (e.target.id === "picker-sort") {
-      picker.sort = e.target.value;
-      store(PICKER_KEY, { filter: picker.filter, sort: picker.sort });
-      drawStage();
-      drawPlanner();
       return;
     }
     if (e.target.id === "setup-select" && e.target.value) {
@@ -312,29 +297,68 @@
       results: stageResults
     }[view.phase];
     render(els.stage, fn ? fn() : "");
+    if (view.phase === "lobby") fitLobbyFigs();
   }
 
   // ---------- Faser ----------
 
-  function displayLobby() {
+  // QR-koden for å bli med (uten forklaringstekst)
+  function joinCard(withButtons) {
+    const buttons = withButtons
+      ? `<div class="row"><button class="secondary small" data-share>🔗 Del lenke</button>
+          ${controlMode ? "" : `<a class="btn-link secondary small" href="${esc(GS.joinUrl(code))}" target="_blank" rel="noopener">📱 Åpne mobilvisning</a>`}</div>`
+      : "";
+    return `<div class="card join-card">
+      <div class="join-qr">${joinQr}</div>
+      <div class="join-text"><div class="eyebrow">Bli med</div>${buttons}</div>
+    </div>`;
+  }
+
+  // Bare spillerne: figurene fyller hele feltet og blir mindre for hver ny spiller (se fitLobbyFigs)
+  function playersCard(canEdit) {
     const figs = view.players.map(p => `
-      <div class="lobby-fig">${figureSvg(p.figure, p.upgrades, { size: 64 })}<span>${esc(p.name)}${p.bot ? " 🤖" : ""}</span></div>`).join("");
+      <div class="lobby-fig">
+        ${figureSvg(p.figure, p.upgrades, { size: 64 })}
+        <span>${esc(p.name)}${p.bot ? " 🤖" : ""}</span>
+        ${canEdit ? `<button class="kick" data-send="${attr({ type: "kick", data: { playerId: p.id } })}" data-confirm="Fjerne ${esc(p.name)}?" title="Fjern">✕</button>` : ""}
+      </div>`).join("");
+    return `<div class="card players-card">
+      ${canEdit ? button("+ Bot", "addBot", {}, "secondary small add-bot") : ""}
+      <div class="lobby-figs" data-count="${view.players.length}">${figs || `<p class="muted lobby-empty">Venter på spillere …</p>`}</div>
+    </div>`;
+  }
+
+  function fitLobbyFigs() {
+    const box = els.stage.querySelector(".lobby-figs");
+    if (!box) return;
+    const n = box.querySelectorAll(".lobby-fig").length;
+    if (!n) return;
+    const narrow = window.innerWidth <= 760;
+    const gap = narrow ? 8 : 12, ratio = 1.6; // høyde / bredde for figur + navn
+    const W = box.clientWidth;
+    const H = narrow ? Math.max(260, W * 0.9) : box.clientHeight;
+    let best = { size: 0, cols: 1 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const size = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) / ratio);
+      if (size > best.size) best = { size, cols };
+    }
+    // Mange spillere på mobil: figurene blir ikke mindre enn dette, feltet blir heller høyere
+    const min = narrow ? 80 : 40;
+    if (best.size < min) best = { size: min, cols: Math.max(1, Math.floor((W + gap) / (min + gap))) };
+    const size = Math.min(320, Math.floor(best.size));
+    box.style.setProperty("--fig", `${size}px`);
+    box.style.gridTemplateColumns = `repeat(${best.cols}, ${size}px)`;
+  }
+  window.addEventListener("resize", () => view && view.phase === "lobby" && fitLobbyFigs());
+
+  function displayLobby() {
     const chosen = view.games.filter(g => view.selection.includes(g.id));
     const chips = chosen.map(g => `<span class="${g.big ? "" : "mini"}">${esc(g.title)}</span>`).join("");
     return `<div class="lobby">
       <div class="col lobby-left">
-        <div class="card join-card">
-          <div class="join-qr">${joinQr}</div>
-          <div class="join-text">
-            <div class="eyebrow">Bli med</div>
-            <h2>Scan QR-koden med mobilen</h2>
-            <p class="muted">Eller gå til forsiden og skriv koden <b class="code-inline">${esc(code)}</b>.</p>
-          </div>
-        </div>
-        <div class="card players-card">
-          <div><div class="eyebrow">Spillere</div><h2>${view.players.length} med</h2></div>
-          <div class="lobby-figs">${figs || `<p class="muted">Venter på spillere …</p>`}</div>
-        </div>
+        ${joinCard(false)}
+        ${playersCard(false)}
       </div>
       <div class="card col lobby-right">
         <div class="row" style="justify-content:space-between">
@@ -359,37 +383,15 @@
 
   function stageLobby() {
     if (displayMode) return displayLobby();
-    const figs = view.players.map(p => `
-      <div class="lobby-fig">
-        ${figureSvg(p.figure, p.upgrades, { size: 64 })}
-        <span>${esc(p.name)}${p.bot ? " 🤖" : ""}</span>
-        <button class="kick" data-send="${attr({ type: "kick", data: { playerId: p.id } })}" data-confirm="Fjerne ${esc(p.name)}?" title="Fjern">✕</button>
-      </div>`).join("");
-    const n = view.players.length;
     return `<div class="lobby">
       <div class="col lobby-left">
-        <div class="card join-card">
-          <div class="join-qr">${joinQr}</div>
-          <div class="join-text">
-            <div class="eyebrow">Bli med</div>
-            <h2>Scan QR-koden med mobilen</h2>
-            <p class="muted">Eller gå til forsiden og skriv koden <b class="code-inline">${esc(code)}</b>.</p>
-            <div class="row"><button class="secondary small" data-share>🔗 Del lenke</button>
-              ${controlMode ? "" : `<a class="btn-link secondary small" href="${esc(GS.joinUrl(code))}" target="_blank" rel="noopener">📱 Åpne mobilvisning</a>`}</div>
-          </div>
-        </div>
+        ${joinCard(true)}
         ${displayNote()}
-        <div class="card players-card">
-          <div class="row" style="justify-content:space-between">
-            <div><div class="eyebrow">Spillere</div><h2>${n} med${n < view.minPlayers ? ` · minst ${view.minPlayers} for å starte` : ""}</h2></div>
-            ${button("+ Legg til bot", "addBot", {}, "secondary small")}
-          </div>
-          <div class="lobby-figs">${figs || `<p class="muted">Venter på spillere …</p>`}</div>
-        </div>
+        ${playersCard(true)}
       </div>
       <div class="card col lobby-right">
         <div class="row" style="justify-content:space-between">
-          <div><div class="eyebrow">Velg spill</div><h2>Hva skal dere spille?</h2></div>
+          <div class="eyebrow">Velg spill</div>
           <span class="tag yellow">ca. ${view.estimatedMinutes} min</span>
         </div>
         ${pickerButtons()}
@@ -399,17 +401,12 @@
     </div>`;
   }
 
-  // ---------- Spillvalg: filtrering, sortering og valg ----------
+  // ---------- Spillvalg ----------
 
-  const PICKER_KEY = "gs-velger";
-  const picker = Object.assign({ filter: "alle", sort: "standard" }, store(PICKER_KEY) || {});
+  // Filtre og sortering er fjernet fra skjermen: alltid alle spill i standard rekkefølge
+  const picker = { filter: "alle", sort: "standard" };
   let pendingSelection = null; // valg som er sendt, men ikke bekreftet av serveren ennå
 
-  const FILTERS = [
-    ["alle", "Alle"], ["lag", "👥 Lagspill"], ["individuell", "🙋 Individuelt"], ["store", "⭐ Store runder"],
-    ["mini", "⚡ Minirunder"], ["quiz", "❓ Quiz"], ["kreativ", "🎨 Kreativt"], ["fysisk", "🕺 I rommet"],
-    ["reaksjon", "⏱ Reaksjon"], ["strategi", "♟ Strategi"], ["bevegelse", "📱 Vipp mobilen"], ["kort", "⏳ Korte"]
-  ];
   const TAG_LABELS = { quiz: "Quiz", kreativ: "Kreativt", fysisk: "I rommet", reaksjon: "Reaksjon", strategi: "Strategi", bevegelse: "Vipp mobilen" };
 
   function serverSelection() {
@@ -491,17 +488,11 @@
     const setupSelect = setups.length
       ? `<select id="setup-select"><option value="">Bruk et lagret oppsett …</option>${setups.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</select>`
       : "";
-    const chips = FILTERS.map(([id, label]) => `<button class="chip ${picker.filter === id ? "active" : ""}" data-filter="${id}">${label}</button>`).join("");
-    const sorts = [["standard", "Standard rekkefølge"], ["kortest", "Kortest først"], ["lengst", "Lengst først"], ["navn", "Navn A–Å"]]
-      .map(([v, l]) => `<option value="${v}" ${picker.sort === v ? "selected" : ""}>${l}</option>`).join("");
-    const shown = picker.filter === "alle" ? "alle" : "viste";
-    return `<div class="chips">${chips}</div>
-      <div class="row picker-tools">
-        <button class="secondary small" data-select="all">Velg ${shown}</button>
-        <button class="secondary small" data-select="none">Fjern ${shown}</button>
+    return `<div class="row picker-tools">
+        <button class="secondary small" data-select="all">Velg alle</button>
+        <button class="secondary small" data-select="none">Fjern alle</button>
         <button class="secondary small" data-save-setup="1">Lagre oppsett</button>
         ${setupSelect}
-        <select id="picker-sort" class="sort-select" aria-label="Sorter">${sorts}</select>
       </div>`;
   }
 
