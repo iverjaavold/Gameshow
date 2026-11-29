@@ -18,6 +18,23 @@ En liten Node-server på Render serverer appen og kjører spillene. Ingen pakker
    «⏸ Pause» nederst fryser skjermen, alle nedtellinger og automatikk. En liten pauseknapp vises i hjørnet; trykk den (eller «▶ Fortsett») for å fortsette.
 5. Mister noen forbindelsen, åpner de siden igjen. Mobilen husker spilleren. På en ny mobil skriver de samme kode og navn.
 
+### Host som spiller
+
+Trykk **«Lag nytt spill – host som spiller»** på forsiden. Du blir med som vanlig spiller på mobilen,
+og knappen **«🎛 Host»** øverst åpner alle host-knappene (velge spill, starte, grønn/rød, pause, «Velg spill videre» osv.).
+En annen enhet (TV/PC) blir hovedskjermen ved å åpne lenken og trykke **«📺 Bli hovedskjermen»**
+(eller «Lenke til hovedskjermen» i host-panelet). Hovedskjermen viser bare spillet og kan ikke styre noe.
+
+### Flere spill underveis og etterpå
+
+«📋 Velg spill videre» legger til eller fjerner spill mens dere spiller. Når spillet er over, trykker hosten
+**«➕ Spill flere spill»**, velger spill og fortsetter med de samme poengene.
+
+### Gamle lenker
+
+Åpner noen en lenke til et spill som ikke finnes lenger, vises store **GAMESHOW**-bokstaver.
+Trykk på dem for å gå til forsiden og starte et nytt spill. GAMESHOW øverst på hovedskjermen går også til forsiden.
+
 ### Del og tilbakemelding
 
 «Del lenke» på hovedskjermen åpner delingsmenyen (eller kopierer lenken). Lenken fyller inn koden automatisk.

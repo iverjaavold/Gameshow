@@ -30,16 +30,21 @@ document.addEventListener("DOMContentLoaded", function() {
     }
   });
 
-  hostButton.addEventListener("click", async () => {
-    hostButton.disabled = true;
+  async function createGame(hostPlays, button) {
+    button.disabled = true;
     error.textContent = "";
     try {
-      const { code, hostToken } = await GS.api("/api/create");
+      const { code, hostToken } = await GS.api("/api/create", { hostPlays });
       GS.store(`gs-host-${code}`, hostToken);
-      location.href = `host.html?kode=${encodeURIComponent(code)}`;
+      // Host som spiller: hosten blir med som spiller på denne enheten og styrer spillet herfra.
+      location.href = hostPlays ? `spill.html?kode=${encodeURIComponent(code)}` : `host.html?kode=${encodeURIComponent(code)}`;
     } catch (e) {
       error.textContent = e.message;
-      hostButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  }
+
+  hostButton.addEventListener("click", () => createGame(false, hostButton));
+  const hostPlayButton = document.getElementById("host-play-button");
+  hostPlayButton.addEventListener("click", () => createGame(true, hostPlayButton));
 });

@@ -516,7 +516,18 @@ const GS = (function() {
     text.focus();
   }
 
+  // Gammel eller ukjent lenke: de store GAMESHOW-bokstavene tar deg til forsiden, der du kan lage et nytt spill.
+  function goneHtml(heading, text) {
+    return `<div class="gone-screen">
+      <a class="gone-brand" href="./" title="Til forsiden – lag et nytt spill">GAMESHOW</a>
+      <h2>${esc(heading)}</h2>
+      ${text ? `<p class="muted">${esc(text)}</p>` : ""}
+      <p class="muted">Trykk på <b>GAMESHOW</b> for å gå til forsiden og starte et nytt spill.</p>
+    </div>`;
+  }
+
   return {
+    goneHtml,
     esc, attr, api, connect, now, startCountdowns, countdown, render, onFrame,
     figureSvg, FIGURE_OPTIONS, shapeSvg, gridHtml, SHAPE_COLORS, store, lightsHtml, mineHtml,
     shareGame, openFeedback, joinUrl, tileMazeSvg, bombSvg, bombColor

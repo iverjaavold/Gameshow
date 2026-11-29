@@ -18,6 +18,9 @@
 
   let token = store(tokenKey);
   let view = null;
+  let gameInfo = {}; // fra /api/check: hostPlays osv.
+  // Host som spiller: hosten har host-nøkkelen på denne enheten og får host-knappene i et eget panel
+  const hostToken = store(`gs-host-${code}`);
   let seenToast = store(`gs-toast-${code}`) || 0;
 
   // Lokal UI-tilstand (ikke hemmelig, bare for denne mobilen)
@@ -55,7 +58,7 @@
       store(tokenKey, null);
     }
     try {
-      await api("/api/check", { code });
+      gameInfo = await api("/api/check", { code });
       showJoin();
     } catch (e) {
       showMissing();
@@ -63,7 +66,7 @@
   }
 
   function showMissing() {
-    els.main.innerHTML = `<div class="waiting"><h1>Fant ikke spillet</h1><p>Sjekk koden og prøv igjen.</p><p><a href="./" style="color:var(--yellow)">Til forsiden</a></p></div>`;
+    els.main.innerHTML = GS.goneHtml("Fant ikke spillet", "Lenken er gammel, eller koden er feil.");
   }
 
   function figureBuilder() {
@@ -81,8 +84,20 @@
   }
 
   function showJoin(error = "") {
+    const displayChoice = gameInfo.hostPlays && !hostToken
+      ? `<div class="col" style="gap:6px">
+          <button type="button" class="secondary huge-btn" id="become-display">📺 Bli hovedskjermen</button>
+          <p class="muted" style="margin:0">Bruk denne enheten (TV/PC) som felles skjerm som alle ser på. Den spiller ikke.</p>
+        </div>
+        <div class="landing-divider"><span>eller spill selv</span></div>`
+      : "";
+    const hostNote = hostToken
+      ? `<p class="host-note">🎛 Du er host. Bli med som spiller, så finner du host-knappene øverst på skjermen.</p>`
+      : "";
     const html = `
       <h1>Bli med i ${esc(code)}</h1>
+      ${hostNote}
+      ${displayChoice}
       <form id="join" class="col">
         <label for="name" class="big">Ditt navn</label>
         <input id="name" maxlength="16" autocomplete="off" placeholder="Navn" required />
@@ -93,6 +108,10 @@
         <p class="error-text">${esc(error)}</p>
       </form>`;
     els.main.innerHTML = html;
+    const displayBtn = document.getElementById("become-display");
+    if (displayBtn) displayBtn.addEventListener("click", () => {
+      location.href = `host.html?kode=${encodeURIComponent(code)}&visning=1`;
+    });
     document.getElementById("join").addEventListener("submit", async e => {
       e.preventDefault();
       const name = document.getElementById("name").value.trim();
@@ -121,7 +140,10 @@
         store(tokenKey, null);
         els.top.classList.add("hidden");
         els.overlay.classList.add("hidden");
-        els.main.innerHTML = `<div class="waiting"><h1>${status === "kicked" ? "Du ble fjernet fra spillet" : "Spillet er over"}</h1><p><a href="./" style="color:var(--yellow)">Til forsiden</a></p></div>`;
+        closeHostPanel();
+        els.main.innerHTML = status === "kicked"
+          ? GS.goneHtml("Du ble fjernet fra spillet", "")
+          : GS.goneHtml("Spillet finnes ikke lenger", "Lenken er gammel. Spill blir slettet etter en stund uten aktivitet.");
       }
     });
   }
@@ -427,8 +449,32 @@
         ${me.catchUp ? `<span class="badge">×2 (${me.catchUp})</span>` : ""}</div>
       <span class="score">${me.score} p</span>
       ${view.shop.open ? uiBtn("🛒", "open", { panel: "shop" }, "secondary") : ""}
-      ${uiBtn(`🃏 ${cards}`, "open", { panel: "cards" }, "secondary")}`);
+      ${uiBtn(`🃏 ${cards}`, "open", { panel: "cards" }, "secondary")}
+      ${hostToken ? `<button class="host-toggle" data-host-panel="1" title="Host-knappene">🎛 Host</button>` : ""}`);
   }
+
+  // ---------- Host-panelet (host som spiller) ----------
+  // Hovedskjermens knapper i kontrollmodus, i en ramme over spillervisningen. Lastes én gang og beholdes.
+  let hostPanel = null;
+  function openHostPanel() {
+    if (!hostPanel) {
+      hostPanel = document.createElement("div");
+      hostPanel.className = "host-panel hidden";
+      hostPanel.innerHTML = `<div class="host-panel-head"><b>🎛 Host-knapper</b>
+          <button class="secondary small" data-host-panel="1">✕ Tilbake til spillet</button></div>
+        <iframe title="Host-knapper" src="host.html?kode=${encodeURIComponent(code)}&kontroll=1"></iframe>`;
+      document.body.appendChild(hostPanel);
+    }
+    hostPanel.classList.remove("hidden");
+  }
+  function closeHostPanel() {
+    if (hostPanel) hostPanel.classList.add("hidden");
+  }
+  document.addEventListener("click", e => {
+    if (!e.target.closest("[data-host-panel]")) return;
+    if (hostPanel && !hostPanel.classList.contains("hidden")) closeHostPanel();
+    else openHostPanel();
+  });
 
   function drawOverlay() {
     // Tyveri mot deg går foran alt annet.
