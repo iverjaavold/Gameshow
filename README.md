@@ -1,6 +1,6 @@
 # Gameshow
 
-Festspill i gameshow-stil med 10 store runder og 21 minirunder. Én hovedskjerm (TV/PC) og én mobil per spiller.
+Festspill i gameshow-stil med 10 store runder og 22 minirunder. Én hovedskjerm (TV/PC) og én mobil per spiller.
 En liten Node-server på Render serverer appen og kjører spillene. Ingen pakker å installere.
 
 ## Slik spiller dere
@@ -54,6 +54,11 @@ så hele spillet kan testes av én person. Bots kan fjernes med ✕ før spillet
 
 ### Velge spill i lobbyen
 
+Trykk **ⓘ** ved et spill for å lese forklaringen og rate spillet (1–5 stjerner). Spillerne kan rate hvert spill
+på mobilen når det er ferdig. Snittet står som et lite tall ved navnet, og listen kan sorteres etter A–Å, tid eller
+høyest rating. Ratingene lagres i `ratings.json` (eller filen i miljøvariabelen `RATINGS_FILE`). Som tilbakemeldingene
+forsvinner filen ved ny deploy på Render uten disk.
+
 Over spillisten i lobbyen (og i «Velg spill videre») finnes bare «Velg alle», «Fjern alle», «Lagre oppsett»
 og (når noe er lagret) en liste over lagrede oppsett. Spillerfeltet viser bare figurene med navn, og de blir
 mindre for hver nye spiller, så alle får plass.
@@ -66,7 +71,7 @@ mindre for hver nye spiller, så alle får plass.
 **Minirunder:** Hvem er hvilket dyr? · Gjett 30 sekunder · Tenk likt · Auksjonen (opptil 4 ganger) ·
 Reaksjonstest · Estimering · Gruva · Bildezoom · Rute-avsløring · Blunke-mafia (anbefalt 5+ deltakere) ·
 Tegn ordet · Nynn sangen · Husk sekvensen · Kun gale svar · Charades · Labyrint (samarbeid, gyroskop) ·
-Balanser ballen (gyroskop) · Ball gjennom labyrint (samarbeid, gyroskop) · Tikkende bombe (3 runder) · Rødt lys · Gjett dyrelyden (på pause, krever lydfiler)
+Balanser ballen (gyroskop) · Ball gjennom labyrint (samarbeid, gyroskop) · Tikkende bombe (3 runder) · Rødt lys · Bokstavspill (lag mot lag) · Gjett dyrelyden (på pause, krever lydfiler)
 
 **Gyroskop-spillene** (Balanser ballen, Labyrint, Ball gjennom labyrint) styres ved å vippe mobilen. På iPhone må hver
 spiller trykke «Slå på bevegelse» én gang (krever HTTPS, som Render har). Uten gyroskop kan man dra fingeren

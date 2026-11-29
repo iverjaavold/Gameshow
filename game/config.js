@@ -58,7 +58,7 @@ module.exports = {
   ROUND_MAX_POINTS: {
     r1: 1000, r2: 2000, r3: 1500, r4: 900, r5: 1500, r6: 500, r7: 1500, r8: 400, r9: 1000,
     dyr: 600, tenk: 1500, mafia: 1500, tegn: 1500, nynn: 1500, sekvens: 1000, gale: 1000, charades: 1500,
-    rute: 2500, labyrint: 600, bombe: 1500, rodtlys: 500, balanse: 600, ballabyrint: 600, lyd: 1500, reaksjon: 300, estimat: 1500, gruva: 1500, bilde: 2500
+    rute: 2500, labyrint: 600, bombe: 1500, rodtlys: 500, balanse: 600, ballabyrint: 600, lyd: 1500, reaksjon: 300, bokstav: 1500, estimat: 1500, gruva: 1500, bilde: 2500
   },
 
   // Runde 1 – Hvelvet
@@ -223,6 +223,17 @@ module.exports = {
     TICK_SECONDS: 0.2,
     BOOM_SECONDS: 6,
     REVEAL_SECONDS: 8
+  },
+
+  // Minirunde – Bokstavspill (lag mot lag: åpne ruter og gjett frasen)
+  BOKSTAV: {
+    PHRASES: 3, // antall fraser i runden
+    TURN_SECONDS: 12, // så lenge et lag har på seg til å velge rute (ellers åpnes en tilfeldig)
+    WRONG_LOCK_SECONDS: 4, // pause etter feil gjetning
+    PHRASE_MAX_SECONDS: 150, // maks tid per frase
+    BASE_POINTS: 150, // per spiller på laget som gjetter riktig
+    HIDDEN_BONUS: 350, // ekstra når ingen ruter er åpnet (synker jo flere som er åpnet)
+    REVEAL_SECONDS: 6
   },
 
   // Minirunde – Rødt lys

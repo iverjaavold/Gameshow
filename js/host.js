@@ -112,6 +112,7 @@
       return showGameInfo(info.dataset.info);
     }
     if (e.target.closest("[data-info-close]") || e.target.classList.contains("info-overlay")) {
+      infoId = null;
       document.querySelectorAll(".info-overlay").forEach(el => el.remove());
       return;
     }
@@ -166,6 +167,13 @@
       setSelection([...set]);
       return;
     }
+    if (e.target.id === "picker-sort") {
+      picker.sort = e.target.value;
+      store(SORT_KEY, picker.sort);
+      drawStage();
+      drawPlanner();
+      return;
+    }
     if (e.target.id === "setup-select" && e.target.value) {
       const setups = store(SETUPS_KEY) || {};
       const ids = setups[e.target.value];
@@ -174,19 +182,28 @@
   });
 
   // Forklaringen på et spill (i-knappen i spillvelgeren)
+  let infoId = null;
   function showGameInfo(id) {
+    infoId = id;
     const g = (view.games || []).find(x => x.id === id);
     if (!g) return;
-    document.querySelectorAll(".info-overlay").forEach(el => el.remove());
-    const el = document.createElement("div");
-    el.className = "info-overlay";
-    el.innerHTML = `<div class="info-box">
+    let el = document.querySelector(".info-overlay");
+    if (!el) {
+      el = document.createElement("div");
+      el.className = "info-overlay";
+      document.body.appendChild(el);
+    }
+    const mine = g.myRating || 0;
+    const stars = [1, 2, 3, 4, 5].map(n =>
+      `<button class="star ${n <= mine ? "on" : ""}" data-send="${attr({ type: "rate", data: { id: g.id, stars: n } })}" aria-label="${n} stjerner">★</button>`).join("");
+    render(el, `<div class="info-box">
       <div class="row" style="justify-content:space-between"><h2>${esc(g.title)}</h2><button class="secondary small" data-info-close>Lukk</button></div>
       <p class="info-meta">${g.big ? "Stor runde" : "Minirunde"} · ${g.format === "lag" ? "👥 Lag" : "🙋 Individuelt"} · ca. ${g.minutes} min${g.recommended ? ` · anbefalt ${g.recommended}+ spillere` : ""}</p>
       <p>${esc(g.desc)}</p>
       ${g.rules && g.rules.length ? `<ul class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
-    </div>`;
-    document.body.appendChild(el);
+      <div class="rate-box"><p><b>Din rating</b> ${g.rating !== null ? `<span class="muted">· snitt ★ ${g.rating.toFixed(1)} (${g.ratingCount} ${g.ratingCount === 1 ? "stemme" : "stemmer"})</span>` : `<span class="muted">· ingen har ratet ennå</span>`}</p>
+        <div class="stars">${stars}</div></div>
+    </div>`);
   }
 
   function flashInfo(text) {
@@ -234,6 +251,7 @@
     drawStage();
     drawControls();
     drawPlanner();
+    if (infoId) showGameInfo(infoId);
   }
 
   function drawFeed() {
@@ -277,7 +295,7 @@
     let autoAt = view.autoAt;
 
     if (p === "lobby") {
-      buttons.push(button("Start spillet", "startGame", {}, "big-control"));
+      // «Start spillet» ligger i spillerfeltet
     } else if (p === "results" && !view.testMode) {
       buttons.push(`<button class="big-control" data-planner="1">➕ Spill flere spill</button>`);
     } else if (p === "intro") {
@@ -350,6 +368,7 @@
     return `<div class="card players-card">
       ${canEdit ? button("+ Bot", "addBot", {}, "secondary small add-bot") : ""}
       <div class="lobby-figs" data-count="${view.players.length}">${figs || `<p class="muted lobby-empty">Venter på spillere …</p>`}</div>
+      ${canEdit ? button("Start spillet", "startGame", {}, "big-control start-in-card") : ""}
     </div>`;
   }
 
@@ -415,9 +434,9 @@
         ${playersCard(true)}
       </div>
       <div class="card col lobby-right">
-        <div class="row" style="justify-content:space-between">
+        <div class="pick-head">
           <div class="eyebrow">Velg spill</div>
-          <span class="tag yellow">ca. ${view.estimatedMinutes} min</span>
+          <div class="pick-head-side"><span class="tag yellow">ca. ${view.estimatedMinutes} min</span>${sortSelect()}</div>
         </div>
         ${pickerButtons()}
         ${gamePicker([], { test: true })}
@@ -428,7 +447,8 @@
   // ---------- Spillvalg ----------
 
   // Filtre og sortering er fjernet fra skjermen: alltid alle spill i standard rekkefølge
-  const picker = { filter: "alle", sort: "standard" };
+  const SORT_KEY = "gs-sortering";
+  const picker = { filter: "alle", sort: store(SORT_KEY) || "standard" };
   let pendingSelection = null; // valg som er sendt, men ikke bekreftet av serveren ennå
 
   const TAG_LABELS = { quiz: "Quiz", kreativ: "Kreativt", fysisk: "I rommet", reaksjon: "Reaksjon", strategi: "Strategi", bevegelse: "Vipp mobilen" };
@@ -471,7 +491,8 @@
     const by = {
       kortest: (a, b) => a.minutes - b.minutes,
       lengst: (a, b) => b.minutes - a.minutes,
-      navn: (a, b) => a.title.localeCompare(b.title, "no")
+      navn: (a, b) => a.title.localeCompare(b.title, "no"),
+      rating: (a, b) => (b.rating || 0) - (a.rating || 0) || b.ratingCount - a.ratingCount || a.title.localeCompare(b.title, "no")
     }[picker.sort];
     return by ? list.slice().sort(by) : list;
   }
@@ -491,7 +512,7 @@
       return `<div class="game-pick ${on ? "on" : ""} ${isLocked ? "locked" : ""}">
         <label class="pick-main">
           <input type="checkbox" data-pick="${g.id}" ${on ? "checked" : ""} ${isLocked ? "disabled" : ""}>
-          <span class="grow"><b>${esc(g.title)}</b>
+          <span class="grow"><b>${esc(g.title)}</b>${g.rating !== null ? ` <span class="rating-num" title="Snitt av ${g.ratingCount} stemmer">★ ${g.rating.toFixed(1)}</span>` : ""}
             ${g.missing ? `<small>Mangler ${esc(g.missing)} – se README</small>` : g.final ? `<small>Finalen er alltid med og kommer alltid sist</small>` : isLocked ? `<small>Spilt eller pågår nå</small>` : ""}
             <span class="badges">${badges}</span></span>
         </label>
@@ -509,6 +530,12 @@
       body = (big.length ? `<h3>Store runder</h3>${big.map(card).join("")}` : "") + (mini.length ? `<h3>Minirunder</h3>${mini.map(card).join("")}` : "");
     } else body = games.map(card).join("");
     return `<div class="pick-scroll">${body}</div>`;
+  }
+
+  function sortSelect() {
+    const sorts = [["standard", "Standard rekkefølge"], ["navn", "A–Å"], ["kortest", "Kortest til lengst"], ["lengst", "Lengst til kortest"], ["rating", "Høyest rating"]]
+      .map(([v, l]) => `<option value="${v}" ${picker.sort === v ? "selected" : ""}>${l}</option>`).join("");
+    return `<select id="picker-sort" class="sort-select" aria-label="Sorter spillene">${sorts}</select>`;
   }
 
   function pickerButtons() {
@@ -557,7 +584,7 @@
     render(els.planner, `<div class="panel col planner-panel">
       <div class="row" style="justify-content:space-between">
         <h2 style="margin:0">Velg spill videre</h2>
-        <span class="tag yellow">ca. ${u.remainingMinutes} min igjen</span>
+        <span class="pick-head-side"><span class="tag yellow">ca. ${u.remainingMinutes} min igjen</span>${sortSelect()}</span>
         <button class="secondary small" data-planner="1">Lukk</button>
       </div>
       <p class="muted" style="margin:0">Gjelder spillene etter «${esc(view.round ? view.round.title : "")}». Endringer lagres med en gang, og appen setter opp rekkefølgen på nytt.</p>
@@ -694,7 +721,8 @@
       ballabyrint: roundBallabyrint,
       lyd: roundLyd,
       bombe: roundBombe,
-      rodtlys: roundRodtlys
+      rodtlys: roundRodtlys,
+      bokstav: roundBokstav
     }[g.type];
     return fn ? fn(g) : "";
   }
@@ -1291,6 +1319,33 @@
         <div class="team-info"><b>Lag ${esc(t.colorName)}</b><small>${t.names.map(esc).join(" + ")}</small></div>
         <span class="team-status">${t.place ? `🏁 nr. ${t.place}` : `${Math.round(t.progress * 100)} %`}${t.points !== null && t.points !== undefined ? ` · +${t.points}` : ""}</span>
       </div>`).join("")}</div>`;
+  }
+
+  function roundBokstav(g) {
+    if (g.step === "skip") return title("For få spillere", "Bokstavspill");
+    const teams = `<div class="bk-teams">${g.teams.map(t => `<div class="bk-team ${t.turn ? "turn" : ""}" style="--c:${t.color}">
+        <span class="team-dot"></span>
+        <div class="team-info"><b>Lag ${esc(t.name)}</b><small>${t.names.map(esc).join(", ")}</small></div>
+        <span class="bk-wins">${t.wins}</span>
+        ${t.turn ? `<span class="bk-turn">Velger rute · ${countdown(g.turnEndsAt)} s</span>` : ""}
+      </div>`).join("")}</div>`;
+    const board = `<div class="bk-board">${g.board.map(word => `<div class="bk-word">${word.map(ch =>
+      `<span class="bk-tile ${ch ? "open" : ""}">${ch ? esc(ch) : ""}</span>`).join("")}</div>`).join("")}</div>`;
+    const head = `<div class="round-no center">Bokstavspill · frase ${g.phraseNo} av ${g.phrases}${g.step === "play" ? ` · ${countdown(g.phraseEndsAt)} s igjen` : ""}</div>`;
+    if (g.step === "done") {
+      const best = Math.max(...g.teams.map(t => t.wins));
+      const winners = g.teams.filter(t => t.wins === best && best > 0).map(t => `Lag ${t.name}`);
+      return `<div class="hero"><div class="round-no">Bokstavspill er ferdig</div>${winners.length ? winnerBanner(winners) : `<h1 class="mid-title">Ingen vant</h1>`}</div>${teams}`;
+    }
+    let bottom = "";
+    if (g.step === "reveal") {
+      bottom = g.winner
+        ? `<div class="center">${winnerBanner([`Lag ${g.winner.team}`])}<p style="font-size:1.3em">${esc(g.winner.solver)} skrev riktig frase · +${g.winner.points} poeng til hver på laget</p></div>`
+        : `<p class="event center">Ingen gjettet frasen!</p>`;
+    } else {
+      bottom = `<p class="center" style="font-size:1.3em">Skriv hele frasen på mobilen når dere vet den!</p>${g.event ? `<p class="center muted">${esc(g.event)}</p>` : ""}`;
+    }
+    return head + teams + board + bottom;
   }
 
   function roundBallabyrint(g) {

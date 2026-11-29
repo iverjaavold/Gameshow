@@ -12,6 +12,7 @@ const Randomizer = require("./randomizer");
 const { pick, shuffle, token, ms, randInt, GameError } = require("./util");
 const { GAMES, ALL_IDS, leaderPowerFor, roundClass, isAvailable } = require("./rounds");
 const plan = require("./plan");
+const ratings = require("./ratings");
 
 let nextId = 1;
 const FINAL_ID = "r10"; // finalen: alltid med, alltid sist
@@ -76,6 +77,9 @@ class Game {
 
     // Tyveri
     this.theft = null; // { thiefId, victimId, value, endsAt, timer }
+
+    // Rating: «hvem:spill» -> stjerner (så en person kan endre stemmen sin)
+    this.votes = new Map();
 
     // Testmodus
     this.botTimer = null;
@@ -913,6 +917,25 @@ class Game {
     this.listeners.clear();
   }
 
+  // ---------- Rating ----------
+
+  rate(voter, id, stars) {
+    stars = Math.floor(Number(stars));
+    if (!GAMES[id]) throw new GameError("Ukjent spill.");
+    if (!(stars >= 1 && stars <= 5)) throw new GameError("Velg 1–5 stjerner.");
+    const key = `${voter}:${id}`;
+    ratings.rate(id, stars, this.votes.get(key));
+    this.votes.set(key, stars);
+    this.changed();
+  }
+
+  // Spilleren rater spillet som nettopp er ferdig
+  ratePlayed(player, stars) {
+    const id = this.currentId;
+    if (!id || (this.phase !== "roundEnd" && this.phase !== "results")) throw new GameError("Du kan rate når spillet er ferdig.");
+    this.rate(player.id, id, stars);
+  }
+
   // ---------- Handlinger fra klienter ----------
 
   hostAction(type, data) {
@@ -926,6 +949,7 @@ class Game {
       case "resume": return this.resume();
       case "startGame": return this.startGame();
       case "kick": return this.kick(data.playerId);
+      case "rate": return this.rate("host", String(data.id || ""), data.stars);
       case "startRound": return this.startRound();
       case "endRound": return this.forceEndRound();
       case "continue": return this.continueAfterRound();
@@ -941,6 +965,7 @@ class Game {
   }
 
   playerAction(player, type, data) {
+    if (type === "rate") return this.ratePlayed(player, data.stars);
     if (this.paused && type !== "seenToasts" && type !== "figure") throw new GameError("Spillet er satt på pause.");
     switch (type) {
       case "figure": return this.updateFigure(player, data.figure);
@@ -1006,7 +1031,9 @@ class Game {
     if (this.phase !== "results" || !this.testMode) {
       view.games = ALL_IDS.filter(id => !GAMES[id].paused).map(id => {
         const g = GAMES[id];
-        return { id, title: g.title, desc: g.desc, rules: g.rules || [], minutes: g.minutes, final: id === FINAL_ID, big: !!g.big, type: g.type, recommended: g.recommended || null,
+        const r = ratings.summary(id);
+        return { id, title: g.title, desc: g.desc, rules: g.rules || [], minutes: g.minutes, final: id === FINAL_ID,
+          rating: r.avg, ratingCount: r.count, myRating: this.votes.get(`host:${id}`) || null, big: !!g.big, type: g.type, recommended: g.recommended || null,
           format: g.format || "individuell", tags: g.tags || [],
           missing: isAvailable(id) ? null : g.needs || "noe" };
       });
@@ -1074,6 +1101,7 @@ class Game {
       round: this.roundInfo(),
       autoAt: this.phaseAutoAt,
       winners: this.phase === "roundEnd" ? (this.roundWinners || []).map(w => w.name) : null,
+      myRating: this.currentId ? this.votes.get(`${player.id}:${this.currentId}`) || null : null,
       me: {
         id: player.id,
         name: player.name,
