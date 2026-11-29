@@ -116,11 +116,12 @@ const QUESTIONS = [
 
 const QUESTION_CATEGORIES = [...new Set(QUESTIONS.map(q => q.c))];
 
+// Forklar-mime: enkle, kjente ting som er lette å mime (aktiviteter, dyr og yrker)
 const WORDS = {
-  "Dyr": ["Elefant", "Pingvin", "Kenguru", "Slange", "Ape", "Krokodille", "Blekksprut", "Flodhest", "Ugle", "Krabbe", "Giraff", "Kanin", "Edderkopp", "Hummer", "Flamingo", "Skilpadde"],
-  "Yrker": ["Tannlege", "Brannmann", "Kokk", "Pilot", "Frisør", "Dirigent", "Snekker", "Bonde", "Fotograf", "Astronaut", "Kirurg", "Bartender", "Postbud", "Dykker", "Tryllekunstner", "Gartner"],
-  "Sport": ["Svømming", "Boksing", "Golf", "Skihopp", "Curling", "Bueskyting", "Tennis", "Fekting", "Surfing", "Bowling", "Turn", "Roing", "Skøyter", "Volleyball", "Sjakk", "Klatring"],
-  "Hverdag": ["Støvsuge", "Pusse tenner", "Lage pannekaker", "Henge opp klær", "Skifte dekk", "Bære handleposer", "Ta selfie", "Male vegg", "Pakke kofferten", "Gå tur med hund", "Skrelle poteter", "Strikke", "Fiske", "Barbere seg", "Rydde oppvaskmaskin", "Knyte slips"]
+  "Sport og fritid": ["Fiske", "Klatre", "Hoppe", "Gå på ski", "Kjøre bil", "Svømme", "Sykle", "Løpe", "Danse", "Spille fotball", "Gå på skøyter", "Bowle", "Spille tennis", "Bokse", "Ro båt", "Spille gitar"],
+  "Hverdag": ["Pusse tenner", "Spise", "Sove", "Lage mat", "Vaske opp", "Støvsuge", "Dusje", "Kle på seg", "Ringe", "Lese", "Skrive", "Gå tur med hund", "Handle", "Gjespe", "Kjemme håret", "Drikke"],
+  "Dyr": ["Hund", "Katt", "Fugl", "Fisk", "Ape", "Elefant", "Slange", "Frosk", "Kanin", "Hest", "Ku", "Gris", "Bjørn", "Løve", "Pingvin", "Krabbe"],
+  "Yrker": ["Kokk", "Lege", "Politi", "Brannmann", "Pilot", "Frisør", "Bonde", "Lærer", "Maler", "Snekker", "Bussjåfør", "Fotograf", "Tannlege", "Postbud", "Servitør", "Musiker"]
 };
 
 const WORD_CATEGORIES = Object.keys(WORDS);

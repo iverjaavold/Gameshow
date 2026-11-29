@@ -555,7 +555,9 @@
       labyrint: roundLabyrint,
       balanse: roundBalanse,
       ballabyrint: roundBallabyrint,
-      lyd: roundLyd
+      lyd: roundLyd,
+      bombe: roundBombe,
+      rodtlys: roundRodtlys
     }[g.type];
     return fn ? fn(g) : "";
   }
@@ -1151,6 +1153,56 @@
     }
     return `<div class="round-no center">Ball gjennom labyrint ${g.step === "play" ? `· ${countdown(g.endsAt)} s` : "– ferdig!"}</div>
       <div class="bm-layout">${board}${teamLegend(g.teams)}</div>`;
+  }
+
+  function roundBombe(g) {
+    if (g.step === "skip") return title("For få spillere", "Tikkende bombe");
+    const list = g.players.slice().sort((a, b) => (b.total + b.round) - (a.total + a.round)).map(p => `
+      <div class="bomb-row ${p.holder && g.step === "play" ? "holder" : ""} ${p.exploded && g.step === "boom" ? "exploded" : ""}">
+        ${figureSvg(p.figure, p.upgrades, { size: 34 })}<span class="grow">${esc(p.name)}</span>
+        <span class="muted">${p.total}</span><b>+${p.round}</b>
+      </div>`).join("");
+    const head = `<div class="round-no center">Tikkende bombe · runde ${g.roundNo} av ${g.rounds}</div>`;
+    if (g.step === "done") {
+      const rows = g.players.slice().sort((a, b) => b.total - a.total).map(p => [`<b>${esc(p.name)}</b>`, `${p.total}`]);
+      return title("Ferdig!", "Tikkende bombe") + resultTable(["Spiller", "Poeng"], rows);
+    }
+    let middle;
+    if (g.step === "ready") {
+      middle = `<div class="hero">${GS.bombSvg(0)}<h1 class="mid-title">${esc(g.holder.name)} starter med bomben</h1>
+        <p style="font-size:1.3em">Starter om ${countdown(g.endsAt)} s</p></div>`;
+    } else if (g.step === "boom") {
+      middle = `<div class="hero">${GS.bombSvg(1, { boom: true })}<h1 class="mid-title boom-title">BOOM! Den sprengte hos ${esc(g.holder.name)}</h1>
+        <p style="font-size:1.3em">${esc(g.holder.name)} mistet ${g.lostPoints} poeng fra denne runden.</p></div>`;
+    } else {
+      middle = `<div class="hero"><div class="bomb-holder">${figureSvg(g.holder.figure, g.holder.upgrades, { size: 120 })}${GS.bombSvg(g.heat)}</div>
+        <h1 class="mid-title">${esc(g.holder.name)} har bomben!</h1></div>`;
+    }
+    return head + `<div class="bomb-layout"><div>${middle}</div><div class="bomb-list"><h3>Poeng (totalt · denne runden)</h3>${list}</div></div>`;
+  }
+
+  function roundRodtlys(g) {
+    const watcher = { covered: "🙈", peek: "🫣", looking: "👀" }[g.watcher];
+    const banner = g.step !== "play" ? "" : g.watcher === "looking"
+      ? `<div class="rl-banner red">RØDT LYS – stå stille!</div>`
+      : `<div class="rl-banner green">GRØNT LYS – gå!</div>`;
+    if (g.step === "done" && g.results) {
+      const rows = g.results.map((r, i) => [`${i + 1}. <b>${esc(r.name)}</b>`, r.place ? `🏁 nr. ${r.place}` : `${Math.round(r.pos)} %`, `${r.caught} ganger tatt`, `+${r.points}`]);
+      return title("Hvem kom først?", "Rødt lys") + resultTable(["Spiller", "Mål", "Tatt", "Poeng"], rows);
+    }
+    const lanes = g.runners.map(r => `<div class="rl-lane ${r.justCaught ? "caught" : ""}">
+        <span class="rl-name">${esc(r.name)}</span>
+        <div class="rl-track"><div class="rl-runner ${r.walking ? "walking" : ""}" style="left:${r.pos}%">${figureSvg(r.figure, r.upgrades, { size: 40 })}</div>
+          ${r.place ? `<span class="rl-place">🏁 ${r.place}</span>` : ""}</div>
+      </div>`).join("");
+    const head = g.step === "ready"
+      ? title("Gjør dere klare!", "Rødt lys") + `<p class="center" style="font-size:1.2em">Hold inne knappen på mobilen for å gå. Starter om ${countdown(g.endsAt)} s</p>`
+      : `<div class="round-no center">Rødt lys · ${countdown(g.endsAt)} s</div>`;
+    return head + `<div class="rl-field ${g.watcher}">${banner}
+        <div class="rl-lanes">${lanes}</div>
+        <div class="rl-watcher"><div class="rl-face">${watcher}</div><div class="rl-finish">MÅL</div></div>
+      </div>
+      ${g.lastCaught ? `<p class="event">Tatt: ${g.lastCaught.map(esc).join(", ")} – tilbake til start!</p>` : ""}`;
   }
 
   let lastPlayId = null;

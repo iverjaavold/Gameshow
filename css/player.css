@@ -190,3 +190,17 @@ select { font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px sol
 .calib-steps { margin: 18px 0; gap: 14px; text-align: center; font-weight: 800; font-size: 1.1em; }
 .bal-head { display: flex; justify-content: space-between; font-size: 1.3em; font-weight: 800; }
 .bal-head b { color: var(--yellow); }
+
+/* ---------- Tikkende bombe ---------- */
+.bomb-me { text-align: center; }
+.bomb-mine { display: flex; justify-content: center; align-items: baseline; gap: 10px; color: var(--muted); }
+.bomb-mine b { font-size: 2.2em; color: var(--yellow); font-variant-numeric: tabular-nums; }
+.bomb-targets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bomb-target { display: flex; align-items: center; gap: 8px; justify-content: center; background: linear-gradient(180deg, #ff7b8a, var(--bad)); color: white; }
+.boom-me h1 { color: var(--bad) !important; }
+
+/* ---------- Rødt lys ---------- */
+.rl-hold { display: block; width: min(80vw, 320px); aspect-ratio: 1; margin: 18px auto; border-radius: 50%; font-size: 1.5rem; font-weight: 900;
+  background: radial-gradient(circle at 35% 30%, #7dffa6, #1e9e4a 70%); color: #062814; box-shadow: 0 12px 0 #0f5a28, 0 18px 40px rgba(0,0,0,.5);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.rl-hold.held { transform: translateY(8px); box-shadow: 0 4px 0 #0f5a28, 0 8px 20px rgba(0,0,0,.5); filter: brightness(1.15); }

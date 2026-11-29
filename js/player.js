@@ -630,7 +630,9 @@
       labyrint: roundLabyrint,
       balanse: roundBalanse,
       ballabyrint: roundBallabyrint,
-      lyd: roundLyd
+      lyd: roundLyd,
+      bombe: roundBombe,
+      rodtlys: roundRodtlys
     }[g.type];
     return fn ? roundHeader() + fn(g) : "";
   }
@@ -1434,6 +1436,81 @@
     if (now - tiltSent < 120) return;
     tiltSent = now;
     g.axes.forEach(axis => quiet("tilt", { axis, v: +(axis === "x" ? tl.x : tl.y).toFixed(2) }));
+  });
+
+  // Tikkende bombe: tallene og fargen oppdateres utenom HTML-en, så knappene står stille
+  function roundBombe(g) {
+    if (g.step === "skip") return waiting("For få spillere", "");
+    const head = `<p class="muted">Runde ${g.roundNo} av ${g.rounds}</p>`;
+    const mine = `<div class="bomb-mine"><span>Denne runden</span><b id="bomb-round"></b><span>Totalt ${g.myTotal}</span></div>`;
+    if (g.step === "done") return waiting("Ferdig!", `Du fikk ${g.myTotal} poeng totalt.`);
+    if (g.step === "boom") {
+      return head + (g.exploded
+        ? `<div class="waiting boom-me">${GS.bombSvg(1, { boom: true })}<h1>BOOM! Den sprengte hos deg</h1><p class="big">Du mistet ${g.lostPoints} poeng fra denne runden.</p></div>`
+        : waiting(`💥 Den sprengte hos ${esc(g.explodedName)}!`, `Du beholder ${g.myRound} poeng fra denne runden.`));
+    }
+    if (g.holder) {
+      const targets = g.targets.map(t => `<button class="bomb-target" data-send="${attr({ type: "round", data: { action: "pass", target: t.id } })}" ${g.canPass ? "" : "disabled"}>
+          ${figureSvg(t.figure, {}, { size: 34 })}<span>${esc(t.name)}</span></button>`).join("");
+      return head + `<div class="bomb-me">${GS.bombSvg(0).replace("data-bomb", "data-bomb data-heat-live")}
+          <h1 class="center">Du har bomben!</h1>${mine}</div>
+        ${g.step === "ready" ? `<p class="center big">Starter om ${countdown(g.endsAt)} s</p>` : `<p class="center">Send den til:</p><div class="bomb-targets">${targets}</div>`}`;
+    }
+    return head + `<div class="waiting">${GS.bombSvg(0)}<h1>${esc(g.holderName)} har bomben</h1>
+      <p class="muted">Vær klar – du kan få den når som helst!</p></div>${mine}`;
+  }
+
+  GS.onFrame(() => {
+    const g = view && view.phase === "round" && view.game;
+    if (!g || g.type !== "bombe") return;
+    const el = document.getElementById("bomb-round");
+    if (el && el.textContent !== String(g.myRound)) el.textContent = g.myRound;
+    const bomb = document.querySelector("[data-heat-live]");
+    if (bomb) bomb.dataset.heatLive = g.heat;
+  });
+
+  // Rødt lys: hold inne for å gå. Mobilen viser ikke vakten – se på skjermen!
+  function roundRodtlys(g) {
+    if (g.step === "ready") return waiting("Rødt lys", `Hold inne knappen for å gå. Se på hovedskjermen! Starter om ${countdown(g.endsAt)} s`);
+    if (g.step === "done") {
+      const r = g.result;
+      return waiting(r && r.place ? `I mål som nr. ${r.place}! 🏁` : "Tiden er ute!", r ? `+${r.points} poeng` : "");
+    }
+    if (g.place) return waiting(`I mål som nr. ${g.place}! 🏁`, "Venter på de andre …");
+    const caught = g.caughtAt && GS.now() - g.caughtAt < 1800;
+    return `<p class="center">${countdown(g.endsAt)} s · se på hovedskjermen!</p>
+      ${caught ? `<p class="center bad-text">🚨 Tatt! Tilbake til start</p>` : `<p class="center muted">Slipp når vakten ser!</p>`}
+      <div class="rl-progress"><div id="rl-pos"></div><span>MÅL</span></div>
+      <button class="rl-hold" data-hold>HOLD FOR Å GÅ</button>`;
+  }
+
+  const rlHold = { on: false, timer: null };
+  function rlSet(on) {
+    if (rlHold.on === on) return;
+    rlHold.on = on;
+    clearInterval(rlHold.timer);
+    quiet("hold", { on });
+    if (on) rlHold.timer = setInterval(() => quiet("hold", { on: true }), 250);
+    const btn = document.querySelector("[data-hold]");
+    if (btn) btn.classList.toggle("held", on);
+  }
+  document.addEventListener("pointerdown", e => {
+    if (!e.target.closest("[data-hold]")) return;
+    e.preventDefault();
+    rlSet(true);
+  });
+  ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, () => rlHold.on && rlSet(false)));
+  document.addEventListener("contextmenu", e => { if (e.target.closest("[data-hold]")) e.preventDefault(); });
+  GS.onFrame(() => {
+    const g = view && view.phase === "round" && view.game;
+    if (!g || g.type !== "rodtlys" || g.step !== "play") {
+      if (rlHold.on) rlSet(false);
+      return;
+    }
+    const bar = document.getElementById("rl-pos");
+    if (bar) bar.style.width = `${g.pos}%`;
+    const btn = document.querySelector("[data-hold]");
+    if (btn) btn.classList.toggle("held", rlHold.on);
   });
 
   function roundLyd(g) {

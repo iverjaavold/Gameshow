@@ -58,7 +58,7 @@ module.exports = {
   ROUND_MAX_POINTS: {
     r1: 1000, r2: 2000, r3: 1500, r4: 900, r5: 1500, r6: 500, r7: 1500, r8: 400, r9: 1000,
     dyr: 600, tenk: 1500, mafia: 1500, tegn: 1500, nynn: 1500, sekvens: 1000, gale: 1000, charades: 1500,
-    rute: 2500, labyrint: 600, balanse: 600, ballabyrint: 600, lyd: 1500, reaksjon: 300, estimat: 1500, gruva: 1500, bilde: 2500
+    rute: 2500, labyrint: 600, bombe: 1500, rodtlys: 500, balanse: 600, ballabyrint: 600, lyd: 1500, reaksjon: 300, estimat: 1500, gruva: 1500, bilde: 2500
   },
 
   // Runde 1 – Hvelvet
@@ -209,6 +209,39 @@ module.exports = {
     MAFIA_WIN_POINTS: 600,
     CATCH_POINTS: 500, // til den som avslører mafiaen
     SURVIVOR_POINTS: 200 // til hver borger som lever når mafiaen blir tatt
+  },
+
+  // Minirunde – Tikkende bombe
+  BOMBE: {
+    ROUNDS: 3,
+    READY_SECONDS: 5,
+    FUSE_MIN_SECONDS: 15, // bomben sprenger et tilfeldig sted mellom disse
+    FUSE_MAX_SECONDS: 35,
+    POINTS_PER_SECOND: 20,
+    HOLD_BONUS_PER_SECOND: 0.15, // +15 % fart på poengene for hvert sekund du har holdt den i strekk
+    MIN_HOLD_SECONDS: 1, // må holde så lenge før du kan sende den videre
+    TICK_SECONDS: 0.2,
+    BOOM_SECONDS: 6,
+    REVEAL_SECONDS: 8
+  },
+
+  // Minirunde – Rødt lys
+  RODTLYS: {
+    READY_SECONDS: 6,
+    PLAY_SECONDS: 90,
+    SPEED: 7, // prosent av banen per sekund mens man går
+    GREEN_MIN_SECONDS: 2, // vakten holder seg for øynene så lenge
+    GREEN_MAX_SECONDS: 5,
+    PEEK_CHANCE: 0.4, // sjanse for en falsk kikk (nesten åpner øynene) underveis
+    PEEK_SECONDS: 0.7,
+    RED_MIN_SECONDS: 2, // vakten ser så lenge
+    RED_MAX_SECONDS: 3.5,
+    GRACE_SECONDS: 0.35, // reaksjonstid før man blir tatt
+    HOLD_TIMEOUT_SECONDS: 0.6, // «går» stopper hvis mobilen slutter å sende
+    TICK_SECONDS: 0.1,
+    REVEAL_SECONDS: 10,
+    FINISH_POINTS: [500, 350, 250, 150, 100], // etter plassering i mål
+    PROGRESS_POINTS: 100 // maks for dem som ikke kom i mål
   },
 
   // Minirunde – Reaksjonstest (F1-start)

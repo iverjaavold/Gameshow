@@ -1,6 +1,6 @@
 # Gameshow
 
-Festspill i gameshow-stil med 10 store runder og 19 minirunder. Én hovedskjerm (TV/PC) og én mobil per spiller.
+Festspill i gameshow-stil med 10 store runder og 21 minirunder. Én hovedskjerm (TV/PC) og én mobil per spiller.
 En liten Node-server på Render serverer appen og kjører spillene. Ingen pakker å installere.
 
 ## Slik spiller dere
@@ -15,7 +15,7 @@ En liten Node-server på Render serverer appen og kjører spillene. Ingen pakker
    og **grønn/rød** der et menneske må vurdere et svar (mime, kortstokken i runde 7 og Lynrunden).
    Alt annet – nedtellinger, neste spørsmål, avsløringer og overganger – skjer av seg selv.
    «⋯» nederst til høyre har manuelle overstyringer hvis noe skulle stå fast.
-   «⏸ Pause» nederst fryser alle nedtellinger og automatikk til hosten trykker «▶ Fortsett».
+   «⏸ Pause» nederst fryser skjermen, alle nedtellinger og automatikk. En liten pauseknapp vises i hjørnet; trykk den (eller «▶ Fortsett») for å fortsette.
 5. Mister noen forbindelsen, åpner de siden igjen. Mobilen husker spilleren. På en ny mobil skriver de samme kode og navn.
 
 ### Del og tilbakemelding
@@ -50,7 +50,7 @@ eller korte spill (3 min eller mindre). Du kan også sortere etter tid eller nav
 **Minirunder:** Hvem er hvilket dyr? · Gjett 30 sekunder · Tenk likt · Auksjonen (opptil 4 ganger) ·
 Reaksjonstest · Estimering · Gruva · Bildezoom · Rute-avsløring · Blunke-mafia (anbefalt 5+ deltakere) ·
 Tegn ordet · Nynn sangen · Husk sekvensen · Kun gale svar · Charades · Labyrint (samarbeid, gyroskop) ·
-Balanser ballen (gyroskop) · Ball gjennom labyrint (samarbeid, gyroskop) · Gjett dyrelyden (på pause, krever lydfiler)
+Balanser ballen (gyroskop) · Ball gjennom labyrint (samarbeid, gyroskop) · Tikkende bombe (3 runder) · Rødt lys · Gjett dyrelyden (på pause, krever lydfiler)
 
 **Gyroskop-spillene** (Balanser ballen, Labyrint, Ball gjennom labyrint) styres ved å vippe mobilen. På iPhone må hver
 spiller trykke «Slå på bevegelse» én gang (krever HTTPS, som Render har). Uten gyroskop kan man dra fingeren

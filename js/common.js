@@ -121,6 +121,12 @@ const GS = (function() {
       const scale = el.dataset.done ? 1 : Math.pow(Number(el.dataset.z), 1 - p);
       el.style.transform = `scale(${scale})`;
     });
+    document.querySelectorAll("[data-bomb][data-heat-live]").forEach(el => {
+      const heat = Number(el.dataset.heatLive) || 0;
+      el.style.setProperty("--heat", heat.toFixed(2));
+      const body = el.querySelector(".bomb-body");
+      if (body) body.setAttribute("fill", bombColor(heat));
+    });
     frameHandlers.forEach(fn => fn(t));
     requestAnimationFrame(animate);
   }
@@ -381,19 +387,43 @@ const GS = (function() {
   }
 
   // Pause-skjerm over alt annet. Hosten får en knapp for å fortsette.
+  // Bomben: mørk når den er kald, knallrød når den er nær å sprenge
+  function bombColor(heat) {
+    const h = Math.max(0, Math.min(1, heat || 0));
+    const mix = (a, b) => Math.round(a + (b - a) * h);
+    return `rgb(${mix(46, 255)}, ${mix(50, 40)}, ${mix(72, 40)})`;
+  }
+  function bombSvg(heat, opts = {}) {
+    const boom = opts.boom;
+    return `<div class="bomb ${boom ? "boom" : ""}" data-bomb style="--heat:${(heat || 0).toFixed(2)}">
+      ${boom ? `<div class="bomb-boom">💥</div>` : `<svg viewBox="0 0 100 100" class="bomb-svg">
+        <path d="M62 22 Q70 8 82 12" stroke="#c9a36b" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle class="bomb-spark" cx="83" cy="11" r="5" fill="#ffd23f"/>
+        <rect x="52" y="18" width="16" height="12" rx="3" fill="#555" transform="rotate(25 60 24)"/>
+        <circle class="bomb-body" cx="48" cy="58" r="34" fill="${bombColor(heat)}"/>
+        <circle cx="36" cy="46" r="8" fill="rgba(255,255,255,.25)"/></svg>`}
+    </div>`;
+  }
+
+  // Pause: skjermen fryses (alt står stille), og en liten pauseknapp vises i et ledig hjørne.
+  // Hosten kan trykke på den for å fortsette.
   function showPause(paused, isHost) {
-    let el = document.querySelector(".pause-overlay");
+    document.body.classList.toggle("paused", paused);
+    let el = document.querySelector(".pause-chip");
     if (!paused) {
       if (el) el.remove();
       return;
     }
     if (el) return;
-    el = document.createElement("div");
-    el.className = "pause-overlay";
-    el.innerHTML = `<div class="pause-box"><div class="pause-icon">⏸</div><h1>Pause</h1>
-      ${isHost
-        ? `<button class="huge-btn" data-send='${attr({ type: "resume", data: {} })}'>▶ Fortsett</button>`
-        : `<p>Venter på at hosten fortsetter …</p>`}</div>`;
+    el = document.createElement(isHost ? "button" : "div");
+    el.className = "pause-chip";
+    if (isHost) {
+      el.dataset.send = JSON.stringify({ type: "resume", data: {} });
+      el.title = "Fortsett spillet";
+      el.innerHTML = `<span class="pause-bars"></span><b>Pause</b><span class="pause-go">▶ Fortsett</span>`;
+    } else {
+      el.innerHTML = `<span class="pause-bars"></span><b>Pause</b>`;
+    }
     document.body.appendChild(el);
   }
 
@@ -489,6 +519,6 @@ const GS = (function() {
   return {
     esc, attr, api, connect, now, startCountdowns, countdown, render, onFrame,
     figureSvg, FIGURE_OPTIONS, shapeSvg, gridHtml, SHAPE_COLORS, store, lightsHtml, mineHtml,
-    shareGame, openFeedback, joinUrl, tileMazeSvg
+    shareGame, openFeedback, joinUrl, tileMazeSvg, bombSvg, bombColor
   };
 })();

@@ -272,6 +272,28 @@ const GAMES = {
       "Først riktig får mest."
     ]
   },
+  bombe: {
+    module: () => require("./mini-bombe"), type: "strategi", minutes: 4,
+    title: "Tikkende bombe", tag: "Minirunde – 3 runder",
+    desc: "Hold bomben for poeng – men send den videre før den sprenger!",
+    rules: [
+      "Den som har bomben, tjener poeng – jo lenger du holder den, jo raskere.",
+      "Send bomben videre til hvem du vil på mobilen.",
+      "Bomben blir rødere og rister mer. Ingen vet nøyaktig når den sprenger.",
+      "Sprenger den hos deg, mister du poengene dine fra den runden. 3 runder."
+    ]
+  },
+  rodtlys: {
+    module: () => require("./mini-rodtlys"), type: "konkurranse", minutes: 2,
+    title: "Rødt lys", tag: "Minirunde – alle mot alle",
+    desc: "Gå mot målstreken mens vakten holder seg for øynene. Ser den deg, er du tilbake på start!",
+    rules: [
+      "Hold inne knappen på mobilen for å gå mot målstreken.",
+      "Vakten holder seg for øynene. Når den ser – slipp knappen!",
+      "Går du når vakten ser, blir du sendt tilbake til start.",
+      "Pass deg: vakten later av og til som den skal se. Se på skjermen, ikke mobilen!"
+    ]
+  },
   mafia: {
     module: () => require("./mini-mafia"), type: "strategi", minutes: 4, recommended: 5,
     title: "Blunke-mafia", tag: "Minirunde – anbefalt 5+ deltakere",
@@ -359,6 +381,8 @@ const CATEGORIES = {
   ballabyrint: ["lag", ["bevegelse"]],
   lyd: ["individuell", ["quiz"]],
   mafia: ["individuell", ["fysisk", "strategi"]],
+  bombe: ["individuell", ["strategi"]],
+  rodtlys: ["individuell", ["reaksjon"]],
   reaksjon: ["individuell", ["reaksjon"]],
   estimat: ["individuell", ["quiz"]],
   gruva: ["individuell", ["strategi", "reaksjon"]],
