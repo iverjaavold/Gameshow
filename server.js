@@ -184,7 +184,7 @@ async function handleApi(req, res, pathname, query) {
 
   if (pathname === "/api/create") {
     const code = newCode();
-    const game = new Game(code);
+    const game = new Game(code, { hostPlays: !!body.hostPlays });
     games.set(code, game);
     return sendJson(res, 200, { code, hostToken: game.hostToken });
   }
@@ -206,7 +206,16 @@ async function handleApi(req, res, pathname, query) {
 
   if (pathname === "/api/check") {
     const player = body.token ? game.playerByToken(body.token) : null;
-    return sendJson(res, 200, { ok: true, joinOpen: game.joinOpen, isPlayer: !!player, isHost: body.token === game.hostToken });
+    return sendJson(res, 200, {
+      ok: true, joinOpen: game.joinOpen, isPlayer: !!player, isHost: body.token === game.hostToken,
+      isDisplay: body.token === game.displayToken, hostPlays: game.hostPlays
+    });
+  }
+
+  // «Bli hovedskjermen»: en enhet som bare viser hovedsiden. Kan ikke styre spillet.
+  if (pathname === "/api/display") {
+    if (!game.hostPlays) throw new GameError("Dette spillet har allerede en hovedskjerm.");
+    return sendJson(res, 200, { displayToken: game.displayToken, code: game.code });
   }
 
   if (pathname === "/api/join") {
@@ -217,7 +226,9 @@ async function handleApi(req, res, pathname, query) {
   if (pathname === "/api/action") {
     const type = String(body.type || "");
     const data = body.data || {};
-    if (body.token === game.hostToken) {
+    if (body.token === game.displayToken) {
+      throw new GameError("Hovedskjermen viser bare spillet. Hosten styrer fra mobilen.");
+    } else if (body.token === game.hostToken) {
       game.hostAction(type, data);
     } else {
       const player = game.playerByToken(body.token);
@@ -239,6 +250,8 @@ function openStream(req, res, query) {
   let listener;
   if (t === game.hostToken) {
     listener = { res, role: "host" };
+  } else if (t === game.displayToken) {
+    listener = { res, role: "display" };
   } else {
     const player = game.playerByToken(t);
     if (!player) return sendJson(res, 403, { error: "Ukjent spiller." });

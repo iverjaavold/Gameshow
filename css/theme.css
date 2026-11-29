@@ -405,3 +405,50 @@ body.host { grid-template-columns: minmax(0, 1fr); }
 @media (max-width: 760px) {
   .bm-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Gammel lenke: store GAMESHOW-bokstaver som tar deg til forsiden ---------- */
+.gone-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 40px 16px; min-height: 60vh; }
+.gone-screen h2 { margin: 12px 0 0; }
+.gone-screen p { margin: 0; max-width: 460px; }
+.gone-brand {
+  font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 13vw, 6rem); line-height: 1; letter-spacing: .04em;
+  text-decoration: none; background: linear-gradient(100deg, var(--yellow), var(--pink));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: 8px 12px; border-radius: 18px; transition: transform .15s;
+}
+.gone-brand:hover, .gone-brand:focus-visible { transform: scale(1.04); }
+a.brand { text-decoration: none; cursor: pointer; }
+
+/* ---------- Forsiden: host som spiller ---------- */
+#host-play-button { margin-top: 10px; }
+.landing-hint { font-size: .85em; margin: 8px 0 0; }
+
+/* ---------- Host som spiller ---------- */
+/* Hovedskjermen som bare viser: ingen knapper eller valg */
+body.display-mode .controls, body.display-mode .planner, body.display-mode .kick,
+body.display-mode .test-btn, body.display-mode .host-only { display: none !important; }
+.display-games { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; overflow: auto; }
+.display-games span { padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; }
+.display-games span.mini { opacity: .8; font-weight: 600; }
+
+/* Host-kontrollene på mobilen (host.html i kontrollmodus inne i spill.html) */
+body.control-mode .board, body.control-mode .feed { display: none !important; }
+body.control-mode { --board-h: 0px !important; }
+body.control-mode .controls { bottom: 0 !important; }
+.control-status { text-align: center; }
+.control-status h1 { font-size: clamp(1.6rem, 7vw, 2.4rem); margin: 6px 0; }
+
+.host-panel { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; background: var(--bg, #0a0e27); }
+.host-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(8px + env(safe-area-inset-top)) 12px 8px; border-bottom: 1px solid var(--line); }
+.host-panel-head b { font-family: var(--font-display); }
+.host-panel iframe { flex: 1; width: 100%; border: 0; background: transparent; }
+.host-toggle { white-space: nowrap; }
+.host-note { padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); margin: 0; }
+
+/* «Velg spill videre» / «Spill flere spill» på smal skjerm: hold panelet innenfor skjermen og la det rulle */
+.planner { grid-template-columns: minmax(0, 1fr); }
+.planner-panel { min-width: 0; overflow: auto; justify-self: center; }
+@media (max-width: 760px) {
+  .planner-panel .pick-scroll { max-height: none; overflow: visible; }
+  .planner-panel .picker-tools { flex-wrap: wrap; }
+}

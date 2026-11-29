@@ -16,9 +16,12 @@ const plan = require("./plan");
 let nextId = 1;
 
 class Game {
-  constructor(code) {
+  constructor(code, opts = {}) {
     this.code = code;
     this.hostToken = token();
+    // «Host som spiller»: hosten spiller på mobilen, og en annen enhet kan bli hovedskjermen (bare visning).
+    this.hostPlays = !!opts.hostPlays;
+    this.displayToken = token();
     this.createdAt = Date.now();
     this.lastActivity = Date.now();
 
@@ -314,7 +317,24 @@ class Game {
   */
   setUpcoming(ids) {
     if (this.phase === "lobby") return this.setSelection(ids);
-    if (this.phase === "results") throw new GameError("Spillet er over.");
+    if (this.phase === "results") return this.addMoreGames(ids);
+    this.replan(ids);
+    this.addFeed("Spillene videre er endret.");
+    this.changed();
+  }
+
+  // Etter at spillet er over: legg til flere spill og fortsett med de samme poengene.
+  addMoreGames(ids) {
+    if (this.phase !== "results") throw new GameError("Bare når spillet er over.");
+    if (this.testMode) throw new GameError("Ikke i testmodus. Gå tilbake til lobbyen.");
+    const before = this.plan.length;
+    this.replan(ids);
+    if (this.plan.length <= before) throw new GameError("Velg minst ett spill.");
+    this.addFeed("Flere spill er lagt til!");
+    this.prepareRound(this.index + 1);
+  }
+
+  replan(ids) {
     if (!Array.isArray(ids)) throw new GameError("Ugyldig valg.");
     const done = this.plan.slice(0, this.index + 1);
     const chosen = ALL_IDS.filter(id => ids.includes(id) && !(GAMES[id].big && done.includes(id)));
@@ -340,8 +360,6 @@ class Game {
     Object.keys(this.leaderChoices).forEach(i => {
       if (Number(i) > this.index) delete this.leaderChoices[i];
     });
-    this.addFeed("Spillene videre er endret.");
-    this.changed();
   }
 
   upcomingIds() {
@@ -949,6 +967,8 @@ class Game {
       serverNow: this.now(),
       paused: this.paused,
       testMode: !!this.testMode,
+      hostPlays: this.hostPlays,
+      displays: [...this.listeners].filter(l => l.role === "display").length,
       round: this.roundInfo(),
       joinOpen: this.joinOpen,
       shopOpen: this.shopOpen,
@@ -964,7 +984,7 @@ class Game {
       summary: this.phase === "roundEnd" ? this.roundSummary : null
     };
 
-    if (this.phase !== "results") {
+    if (this.phase !== "results" || !this.testMode) {
       view.games = ALL_IDS.filter(id => !GAMES[id].paused).map(id => {
         const g = GAMES[id];
         return { id, title: g.title, desc: g.desc, minutes: g.minutes, big: !!g.big, type: g.type, recommended: g.recommended || null,
@@ -984,6 +1004,11 @@ class Game {
         locked: ALL_IDS.filter(id => GAMES[id].big && played.includes(id)), // store runder som er spilt / pågår
         remainingMinutes: this.plan.slice(this.index + 1).reduce((sum, id) => sum + GAMES[id].minutes, 0)
       };
+    }
+    if (this.phase === "results" && !this.testMode) {
+      // Til «Spill flere spill» etter at spillet er over
+      const played = this.plan;
+      view.upcoming = { selected: [], locked: ALL_IDS.filter(id => GAMES[id].big && played.includes(id)), remainingMinutes: 0 };
     }
     if (this.phase === "betting") view.betting = { placed: this.bets.size, total: players.length };
     if (this.phase === "buyTeammate") view.buy = this.buyView(null);
@@ -1119,12 +1144,16 @@ class Game {
 
   broadcast() {
     let hostJson = null;
+    let displayJson = null;
     this.listeners.forEach(listener => {
       let json;
       try {
         if (listener.role === "host") {
           hostJson = hostJson || JSON.stringify(this.hostView());
           json = hostJson;
+        } else if (listener.role === "display") {
+          displayJson = displayJson || JSON.stringify({ ...this.hostView(), role: "display" });
+          json = displayJson;
         } else {
           const player = this.getPlayer(listener.playerId);
           if (!player) {

@@ -8,7 +8,10 @@
   const { esc, attr, api, connect, countdown, render, figureSvg, gridHtml, store, lightsHtml, mineHtml } = GS;
   const params = new URLSearchParams(location.search);
   const code = (params.get("kode") || "").toUpperCase();
-  const token = store(`gs-host-${code}`);
+  // Moduser: vanlig hovedskjerm, «visning» (bare viser, ingen knapper) og «kontroll» (hostens knapper på mobilen)
+  const displayMode = params.has("visning");
+  const controlMode = params.has("kontroll");
+  let token = displayMode ? null : store(`gs-host-${code}`);
   const SETUPS_KEY = "gs-oppsett";
 
   const els = {
@@ -24,28 +27,63 @@
     planner: document.getElementById("planner")
   };
 
-  if (!code || !token) {
-    els.stage.innerHTML = `<div class="panel center"><h2>Fant ikke spillet</h2><p><a href="./" style="color:var(--yellow)">Tilbake til forsiden</a></p></div>`;
-    return;
-  }
-
-  els.code.textContent = code;
-  const joinQr = qrSvg(GS.joinUrl(code));
-  els.shareButton.addEventListener("click", () => GS.shareGame(code, els.shareButton));
-  document.getElementById("feedback-button").addEventListener("click", () => GS.openFeedback(`hovedskjerm ${code}`));
   let view = null;
+  let joinQr = "";
   let seenFeed = 0;
   let showMenu = false;
   let showPlanner = false;
 
-  GS.startCountdowns();
-  connect(code, token, v => {
-    view = v;
-    draw();
-  }, status => {
-    els.connection.classList.toggle("off", status !== true);
-    if (status === "gone") els.stage.innerHTML = `<div class="panel center"><h2>Spillet finnes ikke lenger</h2></div>`;
+  document.body.classList.toggle("display-mode", displayMode);
+  document.body.classList.toggle("control-mode", controlMode);
+
+  // GAMESHOW-bokstavene øverst tar deg til forsiden
+  document.querySelector(".brand").addEventListener("click", e => {
+    const running = view && view.phase !== "lobby" && view.phase !== "results" && !displayMode;
+    if (running && !confirm("Gå til forsiden? Spillet fortsetter, og du kommer tilbake med «Tilbake» i nettleseren.")) e.preventDefault();
   });
+
+  function showGone(heading, text) {
+    document.body.classList.add("gone");
+    els.stage.innerHTML = GS.goneHtml(heading, text);
+    els.controls.innerHTML = "";
+    els.board.innerHTML = "";
+    els.planner.classList.add("hidden");
+  }
+
+  if (!code || (!token && !displayMode)) {
+    showGone("Fant ikke spillet", "Lenken er gammel, eller spillet er laget på en annen enhet.");
+    return;
+  }
+
+  (async function boot() {
+    if (displayMode) {
+      try {
+        token = (await api("/api/display", { code })).displayToken;
+      } catch (e) {
+        showGone(/Fant ikke/.test(e.message) ? "Spillet finnes ikke lenger" : "Kan ikke bli hovedskjerm", e.message);
+        return;
+      }
+    }
+    init();
+  })();
+
+  function init() {
+    els.code.textContent = code;
+    joinQr = qrSvg(GS.joinUrl(code));
+    els.shareButton.addEventListener("click", () => GS.shareGame(code, els.shareButton));
+    document.getElementById("feedback-button").addEventListener("click", () => GS.openFeedback(`hovedskjerm ${code}`));
+    GS.startCountdowns();
+    connect(code, token, v => {
+      view = v;
+      draw();
+    }, status => {
+      els.connection.classList.toggle("off", status !== true);
+      if (status === "gone") {
+        view = null;
+        showGone("Spillet finnes ikke lenger", "Lenken er gammel. Spill blir slettet etter en stund uten aktivitet.");
+      }
+    });
+  }
 
   async function send(type, data) {
     try {
@@ -67,6 +105,7 @@
   // ---------- Klikk ----------
 
   document.addEventListener("click", e => {
+    if (displayMode || !view) return; // hovedskjermen i visningsmodus kan ikke styre noe
     const shareBtn = e.target.closest("[data-share]");
     if (shareBtn) return GS.shareGame(code, shareBtn);
     const btn = e.target.closest("[data-send]");
@@ -109,7 +148,7 @@
       const name = prompt("Navn på oppsettet:", "Mitt oppsett");
       if (!name) return;
       const setups = store(SETUPS_KEY) || {};
-      setups[name] = view.phase === "lobby" ? view.selection : view.upcoming.selected;
+      setups[name] = currentSelection();
       store(SETUPS_KEY, setups);
       drawStage();
       drawPlanner();
@@ -136,7 +175,7 @@
     if (e.target.id === "setup-select" && e.target.value) {
       const setups = store(SETUPS_KEY) || {};
       const ids = setups[e.target.value];
-      if (ids) send(view.phase === "lobby" ? "setSelection" : "setUpcoming", { ids });
+      if (ids) setSelection(ids.slice());
     }
   });
 
@@ -167,8 +206,13 @@
 
   // ---------- Tegning ----------
 
+  let lastPhase = null;
   function draw() {
     if (!view) return;
+    if (view.phase !== lastPhase) {
+      if (lastPhase === "results") { showPlanner = false; pendingSelection = null; }
+      lastPhase = view.phase;
+    }
     els.shareButton.classList.toggle("hidden", !view.joinOpen);
     els.roundLabel.textContent = view.round ? `Spill ${view.round.number} av ${view.round.total} · ${view.round.title}` : "Lobby";
     document.body.classList.toggle("compact", view.phase === "round");
@@ -216,6 +260,7 @@
 
   // Knapper: bare det hosten MÅ trykke. Overstyringer ligger i menyen bak «⋯».
   function drawControls() {
+    if (displayMode) return render(els.controls, "");
     const buttons = [];
     const menu = [];
     const p = view.phase;
@@ -223,6 +268,8 @@
 
     if (p === "lobby") {
       buttons.push(button("Start spillet", "startGame", {}, "big-control"));
+    } else if (p === "results" && !view.testMode) {
+      buttons.push(`<button class="big-control" data-planner="1">➕ Spill flere spill</button>`);
     } else if (p === "intro") {
       buttons.push(button("Start runde", "startRound", {}, "big-control"));
     } else if (p === "betting") {
@@ -269,7 +316,49 @@
 
   // ---------- Faser ----------
 
+  function displayLobby() {
+    const figs = view.players.map(p => `
+      <div class="lobby-fig">${figureSvg(p.figure, p.upgrades, { size: 64 })}<span>${esc(p.name)}${p.bot ? " 🤖" : ""}</span></div>`).join("");
+    const chosen = view.games.filter(g => view.selection.includes(g.id));
+    const chips = chosen.map(g => `<span class="${g.big ? "" : "mini"}">${esc(g.title)}</span>`).join("");
+    return `<div class="lobby">
+      <div class="col lobby-left">
+        <div class="card join-card">
+          <div class="join-qr">${joinQr}</div>
+          <div class="join-text">
+            <div class="eyebrow">Bli med</div>
+            <h2>Scan QR-koden med mobilen</h2>
+            <p class="muted">Eller gå til forsiden og skriv koden <b class="code-inline">${esc(code)}</b>.</p>
+          </div>
+        </div>
+        <div class="card players-card">
+          <div><div class="eyebrow">Spillere</div><h2>${view.players.length} med</h2></div>
+          <div class="lobby-figs">${figs || `<p class="muted">Venter på spillere …</p>`}</div>
+        </div>
+      </div>
+      <div class="card col lobby-right">
+        <div class="row" style="justify-content:space-between">
+          <div><div class="eyebrow">Hovedskjerm</div><h2>Spillene som er valgt</h2></div>
+          <span class="tag yellow">ca. ${view.estimatedMinutes} min</span>
+        </div>
+        <p class="muted" style="margin:0">Hosten velger spill og starter fra mobilen.</p>
+        <div class="display-games">${chips || `<p class="muted">Ingen spill valgt ennå.</p>`}</div>
+      </div>
+    </div>`;
+  }
+
+  // Hosten spiller selv: vis om en hovedskjerm er koblet til, og del lenken til den
+  function displayNote() {
+    if (!view.hostPlays) return "";
+    const url = `${location.origin}/host.html?kode=${encodeURIComponent(code)}&visning=1`;
+    const status = view.displays
+      ? `📺 Hovedskjermen er koblet til.`
+      : `📺 Ingen hovedskjerm ennå. Åpne lenken på en TV/PC, eller la noen trykke «Bli hovedskjermen» når de blir med.`;
+    return `<p class="host-note">${status} <a href="${esc(url)}" target="_blank" rel="noopener" style="color:var(--yellow)">Lenke til hovedskjermen</a></p>`;
+  }
+
   function stageLobby() {
+    if (displayMode) return displayLobby();
     const figs = view.players.map(p => `
       <div class="lobby-fig">
         ${figureSvg(p.figure, p.upgrades, { size: 64 })}
@@ -286,9 +375,10 @@
             <h2>Scan QR-koden med mobilen</h2>
             <p class="muted">Eller gå til forsiden og skriv koden <b class="code-inline">${esc(code)}</b>.</p>
             <div class="row"><button class="secondary small" data-share>🔗 Del lenke</button>
-              <a class="btn-link secondary small" href="${esc(GS.joinUrl(code))}" target="_blank" rel="noopener">📱 Åpne mobilvisning</a></div>
+              ${controlMode ? "" : `<a class="btn-link secondary small" href="${esc(GS.joinUrl(code))}" target="_blank" rel="noopener">📱 Åpne mobilvisning</a>`}</div>
           </div>
         </div>
+        ${displayNote()}
         <div class="card players-card">
           <div class="row" style="justify-content:space-between">
             <div><div class="eyebrow">Spillere</div><h2>${n} med${n < view.minPlayers ? ` · minst ${view.minPlayers} for å starte` : ""}</h2></div>
@@ -326,6 +416,9 @@
     return view.phase === "lobby" ? view.selection : view.upcoming.selected;
   }
 
+  // Når spillet er over, velges nye spill her lokalt og sendes først når hosten trykker «Start».
+  const pickingMore = () => view.phase === "results";
+
   function currentSelection() {
     const server = serverSelection();
     if (pendingSelection && pendingSelection.slice().sort().join() === server.slice().sort().join()) pendingSelection = null;
@@ -336,6 +429,7 @@
     pendingSelection = ids;
     drawStage();
     drawPlanner();
+    if (pickingMore()) return;
     send(view.phase === "lobby" ? "setSelection" : "setUpcoming", { ids });
   }
 
@@ -413,7 +507,7 @@
 
   // Menyen «Velg spill videre» under spillet
   function drawPlanner() {
-    const available = view && view.upcoming && view.phase !== "lobby" && view.phase !== "results";
+    const available = view && view.upcoming && view.phase !== "lobby";
     if (!available || !showPlanner) {
       els.planner.classList.add("hidden");
       render(els.planner, "");
@@ -421,6 +515,22 @@
     }
     els.planner.classList.remove("hidden");
     const u = view.upcoming;
+    if (pickingMore()) {
+      const chosen = currentSelection();
+      render(els.planner, `<div class="panel col planner-panel">
+        <div class="row" style="justify-content:space-between">
+          <h2 style="margin:0">Spill flere spill</h2>
+          <button class="secondary small" data-planner="1">Lukk</button>
+        </div>
+        <p class="muted" style="margin:0">Velg spillene dere vil fortsette med. Poengene beholdes. Store runder som er spilt, kan ikke velges igjen.</p>
+        ${pickerButtons()}
+        ${gamePicker(u.locked)}
+        <div class="row" style="justify-content:flex-end">
+          <button class="big-control" ${chosen.length ? "" : "disabled"} data-send="${attr({ type: "setUpcoming", data: { ids: chosen } })}">▶ Fortsett med ${chosen.length} spill</button>
+        </div>
+      </div>`);
+      return;
+    }
     const next = view.plan.slice(view.round ? view.round.number : 0);
     const order = next.length
       ? `<div class="plan-strip" style="justify-content:flex-start">${next.map(g => `<span class="${g.mini ? "mini" : ""}">${esc(g.title)}</span>`).join("")}</div>`
@@ -512,7 +622,7 @@
       </div>` : "";
     const rest = res.slice(3).map(r => `<li>${r.place}. ${esc(r.name)}</li>`).join("");
     const back = view.testMode
-      ? `<div class="center">${button("↩ Tilbake til lobbyen – test et annet spill", "backToLobby", {}, "big-control")}</div>` : "";
+      ? `<div class="center host-only">${button("↩ Tilbake til lobbyen – test et annet spill", "backToLobby", {}, "big-control")}</div>` : "";
     return `<div class="hero">
       <div class="round-no">${view.testMode ? "Testen er ferdig" : "Spillet er over"}</div>
       <h1>${esc(res[0].name)} vinner!</h1>
