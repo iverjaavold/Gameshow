@@ -241,4 +241,19 @@ const WRONG_ONLY = [
   { q: "Hva er frossent vann?", a: "Is" }
 ];
 
-module.exports = { LYN_QUESTIONS, TENK_PROMPTS, ESTIMATES, ANIMALS, IMAGES, DRAW_WORDS, SONGS, CHARADES, WRONG_ONLY };
+// Bokstavspill: kjente fraser og ordtak (bare bokstaver og mellomrom)
+const PHRASES = [
+  "Borte bra men hjemme best", "Morgenstund har gull i munn", "Alle gode ting er tre", "Øvelse gjør mester",
+  "Liten tue kan velte stort lass", "Bedre sent enn aldri", "Tiden leger alle sår", "Ingen roser uten torner",
+  "Når katten er borte danser musene på bordet", "Smi mens jernet er varmt", "Eplet faller ikke langt fra stammen",
+  "Ingen ko på isen", "Ut på tur aldri sur", "Det er ingen sak å være stor", "Mange bekker små gjør en stor å",
+  "Hvo intet våger intet vinner", "Den som ler sist ler best", "Kjært barn har mange navn", "Snakk om sola",
+  "Man skal ikke skue hunden på hårene", "Alle veier fører til Rom", "Den som graver en grav for andre faller selv i den",
+  "Det er ikke gull alt som glimrer", "Tomme tønner ramler mest", "Bedre føre var enn etter snar",
+  "Mens gresset gror dør kua", "Ord er ikke nok", "Ny kost feier best", "Det kommer en dag i morgen også",
+  "Lykken er ikke alltid en dans på roser", "Det er lov å drømme", "Takk for maten", "Gratulerer med dagen",
+  "Ha en fin helg", "God jul og godt nytt år", "Ingen er perfekt", "Rom ble ikke bygget på en dag",
+  "Dagen derpå", "Sur som en sitron", "Glad som en lerke", "Sterk som en bjørn", "Sliten som en hund"
+];
+
+module.exports = { PHRASES, LYN_QUESTIONS, TENK_PROMPTS, ESTIMATES, ANIMALS, IMAGES, DRAW_WORDS, SONGS, CHARADES, WRONG_ONLY };

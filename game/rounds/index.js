@@ -307,6 +307,18 @@ const GAMES = {
       "Anbefalt for mer enn 4 deltakere."
     ]
   },
+  bokstav: {
+    module: () => require("./mini-bokstav"), type: "konkurranse", minutes: 6,
+    title: "Bokstavspill", tag: "Minirunde – lag mot lag",
+    desc: "En kjent frase skjules bak hvite ruter. Lagene åpner én rute om gangen – første lag som skriver frasen, vinner.",
+    rules: [
+      "Dere deles i to lag.",
+      "En kjent frase eller et ordtak står på hovedskjermen som hvite ruter.",
+      "Lagene bytter på å åpne én rute om gangen på mobilen.",
+      "Alle kan når som helst skrive hele frasen på mobilen. Feil gir en kort pause.",
+      "Første lag som skriver riktig frase, vinner den. Jo færre ruter som er åpne, jo flere poeng."
+    ]
+  },
   reaksjon: {
     module: () => require("./mini-reaksjon"), type: "konkurranse", minutes: 2,
     title: "Reaksjonstest", tag: "Minirunde – F1-start",
@@ -383,6 +395,7 @@ const CATEGORIES = {
   mafia: ["individuell", ["fysisk", "strategi"]],
   bombe: ["individuell", ["strategi"]],
   rodtlys: ["individuell", ["reaksjon"]],
+  bokstav: ["lag", ["quiz"]],
   reaksjon: ["individuell", ["reaksjon"]],
   estimat: ["individuell", ["quiz"]],
   gruva: ["individuell", ["strategi", "reaksjon"]],
