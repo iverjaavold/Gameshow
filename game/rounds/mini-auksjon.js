@@ -2,7 +2,7 @@
   Minirunde – Auksjonen.
   En hemmelig pakke med et tilfeldig antall poeng – alltid positivt (se config.AUKSJON).
   Alle byr i hemmelighet. Høyeste bud betaler og får pakken (likt bud: den som bød først).
-  Hovedskjermen viser bare at auksjonen er avgjort – innhold og bud ser bare vinneren.
+  Når auksjonen er avgjort, viser hovedskjermen hvem som vant, hva pakken inneholdt og hva vinneren betalte.
 */
 
 const config = require("../config");
@@ -37,7 +37,7 @@ class AuctionRound extends Round {
       this.winnerId = winnerId;
       this.paid = amount;
       this.game.toast(winner, `Du vant auksjonen for ${amount} poeng! Pakken inneholdt ${this.prize.label}.`);
-      this.game.addFeed("1 handling utført");
+      this.game.addFeed(`${winner.name} vant auksjonen!`);
     }
     this.auto(() => this.finish(), C.REVEAL_SECONDS);
     this.changed();
@@ -74,9 +74,20 @@ class AuctionRound extends Round {
       endsAt: this.step === "bid" ? this.autoAt : null,
       bidsPlaced: this.bids.size,
       totalPlayers: this.activeParticipants().length,
+      result: this.step === "done" ? this.resultView() : null,
       actions: [],
       menu: [{ action: "next", label: this.step === "bid" ? "Avgjør nå" : "Gå videre nå" }]
     };
+  }
+
+  winnerIds() {
+    return this.winnerId ? [this.winnerId] : [];
+  }
+
+  resultView() {
+    const winner = this.winnerId && this.player(this.winnerId);
+    if (!winner) return { winner: null, prize: this.prize.label };
+    return { winner: winner.name, winnerId: winner.id, prize: this.prize.label, paid: this.paid, net: this.prize.points - this.paid };
   }
 
   playerView(player) {
@@ -89,6 +100,7 @@ class AuctionRound extends Round {
       max: player.score
     };
     if (this.step === "done") {
+      view.result = this.resultView();
       view.won = this.winnerId === player.id;
       if (view.won) {
         view.prize = this.prize.label;
