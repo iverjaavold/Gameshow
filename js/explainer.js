@@ -2,7 +2,7 @@
   Animert forklaring med stemme for spillene (vises i i-boksen i spillvelgeren).
   Hver forklaring er en liten rekke scener: en tekst som leses høyt (nettleserens
   innebygde talesyntese, norsk stemme hvis den finnes) og en enkel CSS-animasjon.
-  Foreløpig har minispillene forklaringer. Nye spill legges til i SCRIPTS nederst.
+  Alle spillene (minispill og store) har forklaringer. Nye spill legges til i SCRIPTS nederst.
 */
 (function () {
   // GS kommer fra common.js (global const).
@@ -251,6 +251,113 @@
         html: row(phone(btn("Ta poengene", "#ffd700", "a-press", .8)), pts("+250", "a-pop", 1.4)) },
       { say: "Men når som helst kan gruva rase. Er du fortsatt inne, får du minus fem hundre!",
         html: row(`<div class="ex-cave">${big("⛏️", "a-shake")}${["🪨", "🪨", "🪨"].map((r, i) => `<span class="a-fall" ${st(.5 + i * .3, `left:${20 + i * 30}%`)}>${r}</span>`).join("")}</div>`, pts("−500", "a-pop", 1.6)) }
+    ] },
+
+    // ---------- De store spillene ----------
+
+    r1: { emoji: "🏦", scenes: [
+      { say: "Dere er to og to, og skal bryte dere inn i et hvelv med fem nivåer.",
+        html: row(figWith(0, "", "a-pop"), figWith(1, "", "a-pop", .2), big("🏦", "a-pop", .6), lights(5, "ex-dot a-pop", .3, 1)) },
+      { say: "Hver spiller får fire terninger som bare vises på egen mobil.",
+        html: row(col(phone(emo("🎲🎲<br>🎲🎲", "a-pop", .4)), fig(0)), col(phone(emo("🎲🎲<br>🎲🎲", "a-pop", 1)), fig(1))) },
+      { say: "Snakk om strategi før kastet. Men etter kastet er det forbudt å snakke!",
+        html: row(figWith(0, bub("Vi tar låsen!", "a-pop", .2)), big("🤐", "a-pop", 1.4), figWith(1, bub("🤫", "a-pop", 1.8))) },
+      { say: "Legg én terning om gangen på balanse, kode eller lås. Eller på fokus, for å få en pluss eller minus én-polett.",
+        html: row(btn("Balanse", "#00bfff", "a-pop", .2), btn("Kode", "#ffd700", "a-pop", .5), btn("Lås", "#2ee6a0", "a-pop", .8), btn("Fokus ±1", "#ff69b4", "a-pop", 1.1)) },
+      { say: "Feil gir alarm. Tre alarmer, og hvelvet stenger.",
+        html: row(big("🚨", "a-pop a-shake", .2), lights(3, "ex-lamp a-lamp-on", .5, .8), big("🔒", "a-pop", 2.4)) }
+    ] },
+    r2: { emoji: "👑", scenes: [
+      { say: "Alle svarer på det samme spørsmålet samtidig, på mobilen.",
+        html: row(tv(txt("Hva er hovedstaden i Italia?", "a-pop")), col(phone(btn("Roma", "#00bfff", "a-press", .9)), fig(2))) },
+      { say: "Den som er raskest med riktig svar, blir konge og får kronen.",
+        html: row(fig(0), figWith(2, emo("👑", "a-in-down", .5)), fig(3)) },
+      { say: "Kongen får bonuspoeng for hvert spørsmål tronen holdes.",
+        html: row(figWith(2, emo("👑")), col(pts("+50", "a-pop", .3), pts("+50", "a-pop", 1), pts("+50", "a-pop", 1.7))) },
+      { say: "Svar raskere og riktig for å velte kongen!",
+        html: row(figWith(2, emo("👑", "a-fall-off", .6)), emo("➡️", "a-pop", 1), figWith(0, emo("👑", "a-in-down", 1.4))) }
+    ] },
+    r3: { emoji: "📐", scenes: [
+      { say: "Dere er to og to. Én forklarer, og én bygger.",
+        html: row(figWith(0, bub("Forklarer", "a-pop", .2)), figWith(1, bub("Bygger", "a-pop", .7))) },
+      { say: "Forklareren ser fasiten. Byggeren ser et tomt rutenett.",
+        html: row(phone(`<div class="ex-grid">${"🔺🟦⬜🟦🔺⬜⬜⬜🔴".split(/(?=[\s\S])/u).filter(c => c.trim()).map((c, i) => `<i class="a-pop" ${st(.2 + i * .1)}>${c === "⬜" ? "" : c}</i>`).join("")}</div>`), phone(`<div class="ex-grid">${"<i></i>".repeat(9)}</div>`)) },
+      { say: "Forklar figuren med ord. Ikke vis skjermen!",
+        html: row(figWith(0, bub("Blå firkant øverst i midten!", "a-pop", .3)), phone(`<div class="ex-grid"><i></i><i class="a-pop" ${st(1.5)}>🟦</i>${"<i></i>".repeat(7)}</div>`)) },
+      { say: "Form, farge og rotasjon må stemme i hver rute. Figurene blir vanskeligere, og dere bytter roller hver gang.",
+        html: row(txt("Form ✅", "a-pop", .2), txt("Farge ✅", "a-pop", .6), txt("Rotasjon ✅", "a-pop", 1), big("🔄", "a-pop a-spin", 1.6)) }
+    ] },
+    r4: { emoji: "🕺", scenes: [
+      { say: "Lagene spiller mot hverandre. Bare forklareren ser ordet.",
+        html: row(col(phone(txt("SYKLE 🚲", "a-pop", .3)), fig(0)), fig(1), fig(3)) },
+      { say: "Forklareren får bare beskrive bevegelser. Aldri ordet, eller hva det er.",
+        html: row(figWith(0, bub("Løft beina, rundt og rundt!", "a-pop", .3)), txt("«sykkel»", "a-pop ex-crossed", 1.6)) },
+      { say: "Mimeren gjør bevegelsene, og resten av laget gjetter.",
+        html: row(fig(1, "a-wiggle"), figWith(3, bub("Sykle?!", "a-pop", 1.2))) },
+      { say: "Laget får poeng for hvert riktige ord før tiden går ut.",
+        html: row(big("⏳", "a-tilt"), pts("+100", "a-pop", .5), pts("+100", "a-pop", 1), pts("+100", "a-pop", 1.5)) }
+    ] },
+    r5: { emoji: "🧍", scenes: [
+      { say: "Gjett i hemmelighet hvor mange som kommer til å reise seg.",
+        html: row(col(phone(txt("Gjett: 2", "a-type", .3)), fig(0)), col(phone(txt("Gjett: 3", "a-type", .8)), fig(1)), col(phone(txt("Gjett: 1", "a-type", 1.3)), fig(2))) },
+      { say: "Når timeren starter, velger alle stå eller sitt på mobilen.",
+        html: row(phone(col(btn("Stå", "#2ee6a0", "a-press", .6), btn("Sitt", "#ff6347"))), txt("3 … 2 … 1", "a-pop", 1)) },
+      { say: "Ved null reiser de som valgte stå, seg.",
+        html: row(fig(0, "a-stand", .4), fig(1), fig(2, "a-stand", .4), fig(3)) },
+      { say: "Riktig gjetning gir mest, og én unna gir litt. Bløff er lov!",
+        html: row(figWith(0, pts("+300", "a-pop", .3)), figWith(1, pts("+100", "a-pop", .7)), figWith(2, pts("0", "a-pop", 1.1)), big("😏", "a-pop", 1.6)) }
+    ] },
+    r6: { emoji: "⚔️", scenes: [
+      { say: "Dere deles i to lag. Alle svarer på raske spørsmål.",
+        html: row(`<div class="ex-team" style="--c:#ff6347">${fig(0, "a-pop")}${fig(1, "a-pop", .2)}</div>`, `<div class="ex-team" style="--c:#00bfff">${fig(2, "a-pop", .5)}${fig(3, "a-pop", .7)}</div>`) },
+      { say: "Den som er raskest med riktig svar, blir lagets mester.",
+        html: row(`<div class="ex-team" style="--c:#ff6347">${figWith(0, emo("⭐", "a-pop", .5))}${fig(1)}</div>`, `<div class="ex-team" style="--c:#00bfff">${fig(2)}${figWith(3, emo("⭐", "a-pop", 1))}</div>`) },
+      { say: "Mesterne duellerer. Raskest og riktig vinner, best av fem.",
+        html: row(fig(0, "a-bounce"), big("⚔️", "a-pop a-pulse", .4), fig(3, "a-bounce", .5)) },
+      { say: "Feil svar gir poenget til motstanderen.",
+        html: row(figWith(0, big("❌", "a-pop", .2)), emo("➡️", "a-pop", .8), figWith(3, pts("+1", "a-pop", 1.2))) }
+    ] },
+    r7: { emoji: "🃏", scenes: [
+      { say: "Dere spiller i lag på to eller tre, med en ekte kortstokk. Snu et kort, og gjett om neste kort er høyere eller lavere.",
+        html: row(`<div class="ex-card a-pop" ${st(.2)}>7<small>♥</small></div>`, col(btn("Høyere ⬆", "#2ee6a0", "a-press", 1), btn("Lavere ⬇", "#ff6347")), `<div class="ex-card a-flip" ${st(1.8)}>J<small>♠</small></div>`) },
+      { say: "Riktig gir hundre poeng i potten. Feil, og potten halveres.",
+        html: row(col(txt("Riktig", "a-pop"), pts("+100", "a-pop", .4)), col(txt("Feil", "a-pop", 1.2), pts("−½", "a-pop", 1.6))) },
+      { say: "Trykk stopp når som helst for å sikre potten.",
+        html: row(phone(btn("Stopp", "#ffd700", "a-press", .6)), big("💰", "a-pop", 1.2), txt("400", "a-pop", 1.4)) },
+      { say: "Til slutt velger hver av dere i hemmelighet: del, eller ta alt selv!",
+        html: row(phone(col(btn("Del", "#2ee6a0"), btn("Ta alt", "#ff6347"))), big("🤝", "a-pop", .6), big("❓", "a-pop", 1), big("🗡️", "a-pop", 1.4)) }
+    ] },
+    r8: { emoji: "🥊", scenes: [
+      { say: "Figurene kjemper, én mot én!",
+        html: row(col(`<div class="ex-hp"><i ${st(0, "--w:100%")}></i></div>`, fig(1, "a-bounce")), big("🥊", "a-pop a-pulse", .3), col(`<div class="ex-hp"><i ${st(0, "--w:100%")}></i></div>`, fig(3, "a-bounce", .5))) },
+      { say: "Velg angrip eller forsvar i hver runde.",
+        html: row(phone(col(btn("Angrip ⚔️", "#ff6347", "a-press", .6), btn("Forsvar 🛡️", "#00bfff"))), fig(1, "a-lunge", 1.2), fig(3)) },
+      { say: "Sverd fra shopen gir ekstra angrep, og skjold gir ekstra forsvar.",
+        html: row(`<div class="ex-fig a-pop">${GS.figureSvg(FIGS[1], { sword: 2 }, { size: 80 })}</div>`, `<div class="ex-fig a-pop" ${st(.6)}>${GS.figureSvg(FIGS[3], { shield: 2 }, { size: 80 })}</div>`) },
+      { say: "Den med mest liv igjen, vinner.",
+        html: row(col(`<div class="ex-hp"><i class="a-hp" ${st(.3, "--w:70%")}></i></div>`, figWith(1, emo("👑", "a-in-down", 1.4))), col(`<div class="ex-hp"><i class="a-hp" ${st(.3, "--w:15%")}></i></div>`, fig(3, "a-out", 1))) }
+    ] },
+    r9: { emoji: "⚡", scenes: [
+      { say: "Fem raske spørsmål kommer etter hverandre på skjermen.",
+        html: row(tv(txt("Hvor mange bein har en edderkopp?", "a-pop")), lights(5, "ex-dot a-pop", .3, .6)) },
+      { say: "Trykk på den røde buzzeren på mobilen. Den som er først, svarer høyt.",
+        html: row(phone(`<div class="ex-buzzer a-press" ${st(.6)}></div>`), figWith(2, bub("Åtte!", "a-pop", 1.2))) },
+      { say: "Du har fem sekunder. Riktig gir to hundre poeng. Feil, eller ikke svar, gir minus hundre.",
+        html: row(txt("5 s", "a-pop"), pts("+200", "a-pop", .6), pts("−100", "a-pop", 1.2)) },
+      { say: "Trykker ingen innen ti sekunder, hoppes spørsmålet over.",
+        html: row(big("⏰", "a-shake"), big("⏭️", "a-pop", 1)) }
+    ] },
+    r10: { emoji: "💰", scenes: [
+      { say: "De to spillerne med flest poeng går til finalen, og spiller om en pott på tre tusen.",
+        html: row(fig(0, "a-bounce"), col(big("💰", "a-pop", .3), txt("3000", "a-pop", .6)), fig(4, "a-bounce", .3)) },
+      { say: "Først får de prate, og prøve å overtale hverandre.",
+        html: row(figWith(0, bub("Vi deler, ikke sant?", "a-pop", .3)), figWith(4, bub("Selvfølgelig 😇", "a-pop", 1.4))) },
+      { say: "Så velger begge del eller stjel, i hemmelighet.",
+        html: row(col(phone(col(btn("Del", "#2ee6a0"), btn("Stjel", "#ff6347"))), fig(0)), col(phone(col(btn("Del", "#2ee6a0"), btn("Stjel", "#ff6347"))), fig(4))) },
+      { say: "Begge deler: potten deles. Én stjeler: den tar alt. Begge stjeler: ingen får noe!",
+        html: row(col(txt("🤝 🤝", "a-pop"), pts("1500 + 1500", "a-pop", .3)), col(txt("🤝 🗡️", "a-pop", 1), pts("0 + 3000", "a-pop", 1.3)), col(txt("🗡️ 🗡️", "a-pop", 2), pts("0 + 0", "a-pop", 2.3))) },
+      { say: "Alle andre satser poeng på hva finalistene velger!",
+        html: row(figWith(1, bub("De deler!", "a-pop", .3)), figWith(2, bub("Stjel!", "a-pop", .8)), figWith(3, emo("🎲", "a-pop", 1.3))) }
     ] }
   };
 

@@ -196,8 +196,8 @@
       el.dataset.id = id;
       el.innerHTML = `<div class="info-box"><div class="info-head"></div><div class="info-explainer"></div><div class="info-body"></div></div>`;
       document.body.appendChild(el);
-      // Animert forklaring med stemme (foreløpig for minispillene). Lages én gang, så den ikke starter på nytt.
-      if (!g.big && GS.explainer) GS.explainer.mount(el.querySelector(".info-explainer"), g);
+      // Animert forklaring med stemme. Lages én gang, så den ikke starter på nytt.
+      if (GS.explainer) GS.explainer.mount(el.querySelector(".info-explainer"), g);
     }
     const mine = g.myRating || 0;
     const stars = [1, 2, 3, 4, 5].map(n =>
