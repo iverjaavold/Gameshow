@@ -122,6 +122,18 @@
 .ex-cave { position: relative; width: 26cqw; height: 22cqw; display: grid; place-items: end center; }
 .ex-cave span { position: absolute; top: 0; font-size: 6cqw; }
 
+.ex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4cqw; width: 90%; }
+.ex-grid i { aspect-ratio: 1; display: grid; place-items: center; font-style: normal; font-size: 3cqw; background: rgba(255, 255, 255, .1); border-radius: .5cqw; }
+.ex-card {
+  width: 12cqw; aspect-ratio: 5 / 7; border-radius: 1.4cqw; background: #fff; color: var(--ink);
+  display: grid; place-items: center; align-content: center; font-family: var(--font-show); font-size: 6cqw; line-height: 1;
+  box-shadow: 0 1.5cqw 3cqw -1cqw rgba(0, 0, 0, .7);
+}
+.ex-card small { font-size: 4cqw; color: #d62839; }
+.ex-hp { width: 14cqw; height: 1.6cqw; border-radius: 1cqw; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.ex-hp i { display: block; height: 100%; width: var(--w); background: var(--mint); }
+.ex-buzzer { width: 11cqw; height: 11cqw; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a8a, #e01e37 60%); box-shadow: inset 0 -1cqw 0 #8f0f22, 0 0 3cqw rgba(255, 40, 60, .6); }
+
 /* Animasjoner: --d er forsinkelsen */
 .a-pop { animation: ex-pop .5s var(--d, 0s) both cubic-bezier(.2, 1.6, .4, 1); }
 .a-bounce { animation: ex-bounce 1s var(--d, 0s) infinite ease-in-out; }
@@ -162,6 +174,12 @@
 .a-tick { animation: ex-tick .7s var(--d, 0s) both; }
 .ex-ticker span:last-child { animation-fill-mode: forwards; animation-name: ex-tick-last; }
 .a-fall { animation: ex-fall .8s var(--d, 0s) both ease-in; }
+.a-fall-off { animation: ex-fall-off .7s var(--d, 0s) both ease-in; }
+.a-spin { animation: ex-pop .5s var(--d, 0s) both, ex-spin 1.6s calc(var(--d, 0s) + .5s) infinite linear; }
+.a-stand { animation: ex-stand .5s var(--d, 0s) both cubic-bezier(.2, 1.6, .4, 1); }
+.a-flip { animation: ex-flip .7s var(--d, 0s) both; }
+.a-lunge { animation: ex-lunge .9s var(--d, 0s) infinite; }
+.a-hp { animation: ex-hp 1s var(--d, 0s) both ease-out; }
 
 @keyframes ex-fade { from { opacity: 0; } }
 @keyframes ex-pop { from { opacity: 0; transform: scale(.2); } }
@@ -204,6 +222,12 @@
 @keyframes ex-poke { 50% { transform: translateX(20%); } }
 @keyframes ex-tick { 0% { opacity: 0; transform: translateY(40%); } 20%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-40%); } }
 @keyframes ex-tick-last { 0% { opacity: 0; transform: translateY(40%); } 100% { opacity: 1; transform: none; } }
+@keyframes ex-fall-off { to { transform: translate(40%, 200%) rotate(90deg); opacity: 0; } }
+@keyframes ex-spin { to { transform: rotate(360deg); } }
+@keyframes ex-stand { to { transform: translateY(-25%) scaleY(1.1); } }
+@keyframes ex-flip { from { transform: rotateY(90deg); opacity: 0; } }
+@keyframes ex-lunge { 50% { transform: translateX(35%) rotate(8deg); } }
+@keyframes ex-hp { from { width: 100%; } }
 @keyframes ex-fall { from { transform: translateY(-120%); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(260%); } }
 
 @media (prefers-reduced-motion: reduce) {
