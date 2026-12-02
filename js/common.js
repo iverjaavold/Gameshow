@@ -218,10 +218,11 @@ const GS = (function() {
   // ---------- Figurer ----------
 
   const FIGURE_OPTIONS = {
-    color: ["#ffd700", "#ff6347", "#8a2be2", "#00bfff", "#ff69b4", "#ff9f1c", "#2ee6a0", "#f5f0ff"],
-    body: ["rund", "firkant", "trekant", "blob"],
-    eyes: ["glad", "kul", "sint", "søvnig"],
-    hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn"]
+    color: ["#ffd700", "#ff6347", "#8a2be2", "#00bfff", "#ff69b4", "#ff9f1c", "#2ee6a0", "#f5f0ff", "#7cd34a", "#2f6bff", "#c79bff", "#b5703a"],
+    body: ["rund", "firkant", "trekant", "blob", "egg", "spøkelse", "hjerte"],
+    eyes: ["glad", "kul", "sint", "søvnig", "overrasket", "blunk", "tunge", "forelsket", "trist"],
+    hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn", "partyhatt", "heksehatt", "kokkelue", "viking", "antenne", "glorie", "pirat", "blomst"],
+    extra: ["ingen", "briller", "monokkel", "bart", "rosekinn", "fluesmekk", "skjerf"]
   };
 
   function bodyShape(body, color) {
@@ -230,6 +231,9 @@ const GS = (function() {
       case "firkant": return `<rect x="22" y="40" width="56" height="62" rx="12" fill="${color}" ${stroke}/>`;
       case "trekant": return `<path d="M50 34 L84 102 Q50 108 16 102 Z" fill="${color}" ${stroke} stroke-linejoin="round"/>`;
       case "blob": return `<path d="M50 36 C78 34 86 60 82 80 C80 100 64 104 50 103 C34 104 18 98 18 78 C16 56 26 38 50 36 Z" fill="${color}" ${stroke}/>`;
+      case "egg": return `<ellipse cx="50" cy="71" rx="29" ry="34" fill="${color}" ${stroke}/>`;
+      case "spøkelse": return `<path d="M18 72 C18 48 32 37 50 37 C68 37 82 48 82 72 L82 103 L71 95 L61 103 L50 95 L39 103 L29 95 L18 103 Z" fill="${color}" ${stroke} stroke-linejoin="round"/>`;
+      case "hjerte": return `<path d="M50 104 C22 88 13 70 16 54 C19 39 38 34 50 46 C62 34 81 39 84 54 C87 70 78 88 50 104 Z" fill="${color}" ${stroke} stroke-linejoin="round"/>`;
       default: return `<circle cx="50" cy="71" r="32" fill="${color}" ${stroke}/>`;
     }
   }
@@ -247,6 +251,28 @@ const GS = (function() {
       case "søvnig":
         return `<path d="M34 ${y} Q40 ${y + 5} 46 ${y} M54 ${y} Q60 ${y + 5} 66 ${y}" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
           <ellipse cx="50" cy="82" rx="5" ry="4" fill="#111"/>`;
+      case "overrasket":
+        return `<circle cx="40" cy="${y}" r="7.5" fill="white"/><circle cx="60" cy="${y}" r="7.5" fill="white"/>
+          <circle cx="40" cy="${y}" r="3.5" fill="#111"/><circle cx="60" cy="${y}" r="3.5" fill="#111"/>
+          <path d="M33 ${y - 12} Q40 ${y - 16} 47 ${y - 12} M53 ${y - 12} Q60 ${y - 16} 67 ${y - 12}" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="50" cy="84" rx="5" ry="6.5" fill="#111"/>`;
+      case "blunk":
+        return `<circle cx="40" cy="${y}" r="6" fill="white"/><circle cx="41" cy="${y + 1}" r="3.2" fill="#111"/>
+          <path d="M53 ${y + 1} Q60 ${y - 5} 67 ${y + 1}" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M38 79 Q52 90 63 77" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      case "tunge":
+        return `<path d="M34 ${y + 2} L40 ${y - 4} L46 ${y + 2} M54 ${y + 2} L60 ${y - 4} L66 ${y + 2}" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M37 77 Q50 92 63 77 Z" fill="#111"/><ellipse cx="53" cy="86" rx="6" ry="6" fill="#ff6b8a" stroke="#111" stroke-width="2"/>`;
+      case "forelsket": {
+        const heart = x => `<path transform="translate(${x} ${y - 5}) scale(.55)" d="M0 6 C0 -2 10 -4 12 3 C14 -4 24 -2 24 6 C24 14 12 20 12 22 C12 20 0 14 0 6 Z" fill="#ff3b6b"/>`;
+        return `${heart(33)}${heart(53)}<path d="M38 79 Q50 90 62 79" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
+      }
+      case "trist":
+        return `<circle cx="40" cy="${y}" r="6" fill="white"/><circle cx="60" cy="${y}" r="6" fill="white"/>
+          <circle cx="40" cy="${y + 2}" r="3.2" fill="#111"/><circle cx="60" cy="${y + 2}" r="3.2" fill="#111"/>
+          <path d="M32 ${y - 9} L45 ${y - 13} M68 ${y - 9} L55 ${y - 13}" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+          <path d="M40 86 Q50 78 60 86" stroke="#111" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+          <path d="M63 ${y + 7} Q60 ${y + 13} 63 ${y + 15} Q66 ${y + 13} 63 ${y + 7} Z" fill="#5ec8ff"/>`;
       default:
         return `<circle cx="40" cy="${y}" r="6" fill="white"/><circle cx="60" cy="${y}" r="6" fill="white"/>
           <circle cx="41" cy="${y + 1}" r="3.2" fill="#111"/><circle cx="61" cy="${y + 1}" r="3.2" fill="#111"/>
@@ -266,8 +292,59 @@ const GS = (function() {
         return `<path d="M50 38 L32 26 L32 48 Z M50 38 L68 26 L68 48 Z" fill="#ff5aa5" stroke="rgba(0,0,0,.3)" stroke-width="2"/><circle cx="50" cy="38" r="5" fill="#d63384"/>`;
       case "horn":
         return `<path d="M34 44 Q24 30 30 18 Q34 32 42 40 Z M66 44 Q76 30 70 18 Q66 32 58 40 Z" fill="#c0392b"/>`;
+      case "partyhatt":
+        return `<path d="M50 4 L64 41 L36 41 Z" fill="#2ee6a0" stroke="rgba(0,0,0,.3)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M42 25 L58 25 M39.5 33 L60.5 33" stroke="#ff69b4" stroke-width="3.5"/><circle cx="50" cy="4" r="5" fill="#ffd84d"/>`;
+      case "heksehatt":
+        return `<path d="M52 -10 Q56 10 66 37 L34 37 Q44 14 52 -10 Z" fill="#3b1f6b" stroke="rgba(0,0,0,.35)" stroke-width="2"/>
+          <path d="M37 27 L63 27 L65 33 L35 33 Z" fill="#ffd84d"/><rect x="20" y="35" width="60" height="7" rx="3.5" fill="#3b1f6b"/>`;
+      case "kokkelue":
+        return `<g fill="#fff" stroke="#c9c9d6" stroke-width="2"><circle cx="37" cy="20" r="10"/><circle cx="63" cy="20" r="10"/><circle cx="50" cy="13" r="12"/>
+          <rect x="33" y="22" width="34" height="19" rx="3"/></g>`;
+      case "viking":
+        return `<path d="M30 37 Q14 32 14 12 Q22 27 33 28 Z M70 37 Q86 32 86 12 Q78 27 67 28 Z" fill="#f3ead2" stroke="#b8a77a" stroke-width="1.5"/>
+          <path d="M27 44 Q27 17 50 17 Q73 17 73 44 Z" fill="#9aa4b1" stroke="#5b6573" stroke-width="2"/><rect x="47" y="17" width="6" height="27" fill="#7d8796"/>`;
+      case "antenne":
+        return `<path d="M42 42 L35 16 M58 42 L65 16" stroke="#333" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="14" r="5" fill="#ff4d6d"/><circle cx="65" cy="14" r="5" fill="#ff4d6d"/>`;
+      case "glorie":
+        return `<ellipse cx="50" cy="20" rx="20" ry="6" fill="none" stroke="#ffd84d" stroke-width="5"/><ellipse cx="50" cy="20" rx="20" ry="6" fill="none" stroke="#fff6b0" stroke-width="1.5"/>`;
+      case "pirat":
+        return `<path d="M20 42 Q50 2 80 42 Q50 34 20 42 Z" fill="#1a1a1a"/><circle cx="50" cy="27" r="4.5" fill="#fff"/><path d="M44 33 L56 37 M56 33 L44 37" stroke="#fff" stroke-width="2"/>`;
+      case "blomst": {
+        let petals = "";
+        for (let i = 0; i < 5; i++) {
+          const a = i * 72 * Math.PI / 180;
+          petals += `<circle cx="${(66 + Math.cos(a) * 7).toFixed(1)}" cy="${(38 + Math.sin(a) * 7).toFixed(1)}" r="5.5" fill="#ff8fc7"/>`;
+        }
+        return `${petals}<circle cx="66" cy="38" r="4.5" fill="#ffd84d"/>`;
+      }
       default:
         return "";
+    }
+  }
+
+  // Tilbehør: noe sitter i ansiktet (følger øynene), noe på kroppen.
+  function extraFace(kind) {
+    switch (kind) {
+      case "briller":
+        return `<g fill="rgba(255,255,255,.18)" stroke="#111" stroke-width="2.5"><circle cx="40" cy="64" r="9"/><circle cx="60" cy="64" r="9"/></g><path d="M49 63 Q50 61 51 63 M31 62 L24 60 M69 62 L76 60" stroke="#111" stroke-width="2.5" fill="none"/>`;
+      case "monokkel":
+        return `<circle cx="60" cy="64" r="9.5" fill="rgba(255,255,255,.18)" stroke="#c49a2c" stroke-width="2.5"/><path d="M69 67 Q74 80 70 92" stroke="#c49a2c" stroke-width="1.5" fill="none"/>`;
+      case "bart":
+        return `<path d="M50 75 C44 70 35 71 30 78 C37 76 44 79 50 77 C56 79 63 76 70 78 C65 71 56 70 50 75 Z" fill="#3a2414"/>`;
+      case "rosekinn":
+        return `<ellipse cx="29" cy="74" rx="6" ry="4" fill="#ff5c8d" opacity=".55"/><ellipse cx="71" cy="74" rx="6" ry="4" fill="#ff5c8d" opacity=".55"/>`;
+      default: return "";
+    }
+  }
+
+  function extraBody(kind) {
+    switch (kind) {
+      case "fluesmekk":
+        return `<path d="M50 97 L38 90 L38 104 Z M50 97 L62 90 L62 104 Z" fill="#e8384f" stroke="rgba(0,0,0,.3)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="97" r="3.5" fill="#a81d33"/>`;
+      case "skjerf":
+        return `<path d="M24 88 Q50 99 76 88 L76 96 Q50 107 24 96 Z" fill="#2d6cdf"/><path d="M60 96 L71 96 L74 114 L62 114 Z" fill="#2d6cdf"/><path d="M62 108 L74 108" stroke="#fff" stroke-width="2"/>`;
+      default: return "";
     }
   }
 
@@ -314,7 +391,8 @@ const GS = (function() {
     return `<svg class="figure-svg" width="${size}" height="${size * 1.2}" viewBox="0 -20 100 132" aria-hidden="true">
       ${shield(upgrades.shield)}
       ${bodyShape(figure.body, color)}
-      <g transform="translate(0 ${figure.body === "trekant" ? 8 : 0})">${eyes(figure.eyes)}</g>
+      <g transform="translate(0 ${figure.body === "trekant" ? 8 : 0})">${eyes(figure.eyes)}${extraFace(figure.extra)}</g>
+      ${extraBody(figure.extra)}
       <g transform="translate(0 ${hatY})">${hat(figure.hat)}</g>
       ${sword(upgrades.sword)}
       ${star(upgrades.star)}

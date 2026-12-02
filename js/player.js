@@ -27,7 +27,7 @@
   const ui = {
     overlay: null, // null | shop | cards | figure
     cardId: null, // valgt kort som skal brukes
-    figure: store("gs-figure") || { color: FIGURE_OPTIONS.color[5], body: "rund", eyes: "glad", hat: "ingen" },
+    figure: Object.assign({ color: FIGURE_OPTIONS.color[5], body: "rund", eyes: "glad", hat: "ingen", extra: "ingen" }, store("gs-figure") || {}),
     dieId: null,
     adjust: 0,
     shape: "trekant",
@@ -80,7 +80,9 @@
       <div class="col"><b>Farge</b>${colors}</div>
       <div class="col"><b>Kropp</b>${row("body")}</div>
       <div class="col"><b>Ansikt</b>${row("eyes")}</div>
-      <div class="col"><b>Hodeplagg</b>${row("hat")}</div>`;
+      <div class="col"><b>Hodeplagg</b>${row("hat")}</div>
+      <div class="col"><b>Tilbehør</b>${row("extra")}</div>
+      <button type="button" class="secondary" data-fig="random" data-val="1">🎲 Tilfeldig figur</button>`;
   }
 
   function showJoin(error = "") {
@@ -180,7 +182,12 @@
 
     // Figurbygger
     if (t.dataset.fig) {
-      ui.figure = { ...ui.figure, [t.dataset.fig]: t.dataset.val };
+      if (t.dataset.fig === "random") {
+        const pick = list => list[Math.floor(Math.random() * list.length)];
+        ui.figure = Object.fromEntries(Object.entries(FIGURE_OPTIONS).map(([k, list]) => [k, pick(list)]));
+      } else {
+        ui.figure = { ...ui.figure, [t.dataset.fig]: t.dataset.val };
+      }
       const builder = document.getElementById("builder");
       if (builder) builder.innerHTML = figureBuilder();
       return;

@@ -113,7 +113,7 @@
     }
     if (e.target.closest("[data-info-close]") || e.target.classList.contains("info-overlay")) {
       infoId = null;
-      document.querySelectorAll(".info-overlay").forEach(el => el.remove());
+      closeGameInfo();
       return;
     }
     const shareBtn = e.target.closest("[data-share]");
@@ -188,22 +188,33 @@
     const g = (view.games || []).find(x => x.id === id);
     if (!g) return;
     let el = document.querySelector(".info-overlay");
+    if (el && el.dataset.id !== id) closeGameInfo();
+    el = document.querySelector(".info-overlay");
     if (!el) {
       el = document.createElement("div");
       el.className = "info-overlay";
+      el.dataset.id = id;
+      el.innerHTML = `<div class="info-box"><div class="info-head"></div><div class="info-explainer"></div><div class="info-body"></div></div>`;
       document.body.appendChild(el);
+      // Animert forklaring med stemme (foreløpig for minispillene). Lages én gang, så den ikke starter på nytt.
+      if (!g.big && GS.explainer) GS.explainer.mount(el.querySelector(".info-explainer"), g);
     }
     const mine = g.myRating || 0;
     const stars = [1, 2, 3, 4, 5].map(n =>
       `<button class="star ${n <= mine ? "on" : ""}" data-send="${attr({ type: "rate", data: { id: g.id, stars: n } })}" aria-label="${n} stjerner">★</button>`).join("");
-    render(el, `<div class="info-box">
+    render(el.querySelector(".info-head"), `
       <div class="row" style="justify-content:space-between"><h2>${esc(g.title)}</h2><button class="secondary small" data-info-close>Lukk</button></div>
       <p class="info-meta">${g.big ? "Stor runde" : "Minirunde"} · ${g.format === "lag" ? "👥 Lag" : "🙋 Individuelt"} · ca. ${g.minutes} min${g.recommended ? ` · anbefalt ${g.recommended}+ spillere` : ""}</p>
-      <p>${esc(g.desc)}</p>
+      <p>${esc(g.desc)}</p>`);
+    render(el.querySelector(".info-body"), `
       ${g.rules && g.rules.length ? `<ul class="rules">${g.rules.map(r => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}
       <div class="rate-box"><p><b>Din rating</b> ${g.rating !== null ? `<span class="muted">· snitt ★ ${g.rating.toFixed(1)} (${g.ratingCount} ${g.ratingCount === 1 ? "stemme" : "stemmer"})</span>` : `<span class="muted">· ingen har ratet ennå</span>`}</p>
-        <div class="stars">${stars}</div></div>
-    </div>`);
+        <div class="stars">${stars}</div></div>`);
+  }
+
+  function closeGameInfo() {
+    if (GS.explainer) GS.explainer.stop();
+    document.querySelectorAll(".info-overlay").forEach(el => el.remove());
   }
 
   function flashInfo(text) {

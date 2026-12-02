@@ -1226,10 +1226,11 @@ class Game {
 // ---------- Figur ----------
 
 const FIGURE_OPTIONS = {
-  color: ["#ffd700", "#ff6347", "#8a2be2", "#00bfff", "#ff69b4", "#ff9f1c", "#2ee6a0", "#f5f0ff"],
-  body: ["rund", "firkant", "trekant", "blob"],
-  eyes: ["glad", "kul", "sint", "søvnig"],
-  hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn"]
+  color: ["#ffd700", "#ff6347", "#8a2be2", "#00bfff", "#ff69b4", "#ff9f1c", "#2ee6a0", "#f5f0ff", "#7cd34a", "#2f6bff", "#c79bff", "#b5703a"],
+  body: ["rund", "firkant", "trekant", "blob", "egg", "spøkelse", "hjerte"],
+  eyes: ["glad", "kul", "sint", "søvnig", "overrasket", "blunk", "tunge", "forelsket", "trist"],
+  hat: ["ingen", "lue", "caps", "flosshatt", "sløyfe", "horn", "partyhatt", "heksehatt", "kokkelue", "viking", "antenne", "glorie", "pirat", "blomst"],
+  extra: ["ingen", "briller", "monokkel", "bart", "rosekinn", "fluesmekk", "skjerf"]
 };
 
 function sanitizeFigure(figure) {
