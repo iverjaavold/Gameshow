@@ -364,6 +364,19 @@
   // ---------- Tale ----------
 
   let voice = null;
+
+  // Innspilte stemmer: tekst -> lydfil. Lages med tools/lag-stemmer.js.
+  let recorded = {};
+  if (typeof document !== "undefined" && typeof fetch === "function") {
+    fetch("assets/stemme/manifest.json").then(r => r.ok ? r.json() : null)
+      .then(m => { if (m && m.files) recorded = m.files; }).catch(() => {});
+  }
+  // Ett felles lydelement: iPhone krever at lyd startes av et trykk, og da må det være samme element hele veien.
+  let audio = null;
+  function audioEl() {
+    if (!audio) { audio = new Audio(); audio.preload = "auto"; }
+    return audio;
+  }
   function pickVoice() {
     if (!("speechSynthesis" in window)) return;
     const list = speechSynthesis.getVoices();
@@ -390,6 +403,7 @@
     current.playing = false;
     current.token++;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
+    if (audio) { audio.onended = audio.onerror = null; audio.pause(); }
   }
 
   function showScene(p, i) {
@@ -421,6 +435,8 @@
     clearTimers(p);
     p.index = i;
     const token = ++p.token;
+    if (audio) { audio.onended = audio.onerror = null; audio.pause(); }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
     showScene(p, i);
     const scene = p.scenes[i];
     const words = scene.say.split(/\s+/).length;
@@ -432,7 +448,11 @@
       const wait = Math.max(0, minTime - (Date.now() - start)) + 700;
       p.timers.push(setTimeout(() => token === p.token && next(p), wait));
     };
-    if (!p.muted && "speechSynthesis" in window) {
+    // Gå videre uansett etter en stund, i tilfelle lyden aldri sier fra at den er ferdig.
+    const watchdog = () => p.timers.push(setTimeout(() => token === p.token && next(p), estimate * 2.5 + 2000));
+    const robot = () => {
+      if (token !== p.token) return;
+      if (!("speechSynthesis" in window)) return p.timers.push(setTimeout(done, estimate));
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(scene.say);
       u.lang = voice ? voice.lang : "nb-NO";
@@ -441,10 +461,21 @@
       u.onend = done;
       u.onerror = done;
       speechSynthesis.speak(u);
-      // Noen nettlesere glemmer å si fra når de er ferdige: gå videre uansett etter en stund.
-      p.timers.push(setTimeout(() => token === p.token && next(p), estimate * 2.5 + 2000));
-    } else {
+      watchdog();
+    };
+    if (p.muted) {
       p.timers.push(setTimeout(done, estimate));
+    } else if (recorded[scene.say]) {
+      // Innspilt AI-stemme (assets/stemme). Faller tilbake på nettleserens stemme hvis den ikke kan spilles.
+      const audio = audioEl();
+      audio.onended = done;
+      audio.onerror = robot;
+      audio.src = `assets/stemme/${recorded[scene.say]}`;
+      const playing = audio.play();
+      if (playing && playing.catch) playing.catch(err => { if (err && err.name !== "AbortError") robot(); });
+      watchdog();
+    } else {
+      robot();
     }
   }
 
@@ -522,5 +553,6 @@
 
   function script(game) { return SCRIPTS[game.id]; }
 
-  GS.explainer = { mount, stop, has: id => !!SCRIPTS[id] };
+  // texts brukes av tools/lag-stemmer.js for å finne alt som skal leses inn.
+  GS.explainer = { mount, stop, has: id => !!SCRIPTS[id], ids: () => Object.keys(SCRIPTS), texts: game => build(game).map(s => s.say) };
 })();

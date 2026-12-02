@@ -117,6 +117,24 @@ function serveStatic(req, res, urlPath) {
     return;
   }
 
+  // Byte-områder for lyd og video: Safari spiller ikke av lyd uten dette.
+  const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+  if (range && !file.gzip && (range[1] || range[2])) {
+    const size = file.raw.length;
+    let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+    let end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (start < 0) start = 0;
+    if (start > end || start >= size) {
+      res.writeHead(416, { "Content-Range": `bytes */${size}` });
+      res.end();
+      return;
+    }
+    res.writeHead(206, { ...headers, "Accept-Ranges": "bytes", "Content-Range": `bytes ${start}-${end}/${size}`, "Content-Length": end - start + 1 });
+    res.end(req.method === "HEAD" ? undefined : file.raw.subarray(start, end + 1));
+    return;
+  }
+  if (!file.gzip) headers["Accept-Ranges"] = "bytes";
+
   const useGzip = file.gzip && /\bgzip\b/.test(req.headers["accept-encoding"] || "");
   if (useGzip) headers["Content-Encoding"] = "gzip";
 
