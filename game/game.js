@@ -997,7 +997,7 @@ class Game {
     const id = this.currentId;
     if (!id) return null;
     const g = GAMES[id];
-    return { number: this.index + 1, total: this.plan.length, id, title: g.title, tag: g.tag, rules: g.rules, mini: !g.big };
+    return { number: this.index + 1, total: this.plan.length, id, title: g.title, tag: g.tag, desc: g.desc, rules: g.rules, mini: !g.big };
   }
 
   hostView() {

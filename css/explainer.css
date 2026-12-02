@@ -233,3 +233,14 @@
 @media (prefers-reduced-motion: reduce) {
   .ex [class*="a-"] { animation-duration: .01s !important; animation-iteration-count: 1 !important; }
 }
+
+/* På introsiden før et spill */
+.intro-explainer { width: min(640px, 100%); margin: 14px auto 6px; text-align: left; }
+.intro-explainer:empty { display: none; }
+body.host .intro-explainer { width: min(520px, 50vh, 100%); margin-top: 8px; }
+@media (min-width: 900px) {
+  body.host .intro-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; width: min(1200px, 100%); margin: 0 auto; }
+  body.host .intro-body .intro-explainer { width: 100%; max-width: min(560px, 44vh); justify-self: end; }
+  body.host .hero .intro-body .rules { margin: 8px 0 0; text-align: left; grid-template-columns: minmax(0, 1fr); max-width: 560px; gap: 8px; }
+  body.host .hero .intro-body .rules li { font-size: 1em; padding: 9px 14px; }
+}

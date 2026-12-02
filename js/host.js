@@ -339,6 +339,7 @@
     render(els.controls, pill + buttons.join("") + menuHtml);
   }
 
+  let lastStagePhase = null;
   function drawStage() {
     const fn = {
       lobby: stageLobby,
@@ -352,6 +353,10 @@
     }[view.phase];
     render(els.stage, fn ? fn() : "");
     if (view.phase === "lobby") fitLobbyFigs();
+    // Forklaringsvideoen på introsiden. Stoppes når spillet starter.
+    if (view.phase === "intro" && GS.explainer) GS.explainer.attach(document.getElementById("intro-explainer"), view.round);
+    else if (lastStagePhase === "intro" && GS.explainer) GS.explainer.stop();
+    lastStagePhase = view.phase;
   }
 
   // ---------- Faser ----------
@@ -618,7 +623,8 @@
       <div class="round-no">Spill ${r.number} av ${r.total}${r.mini ? " · Minirunde" : ""}</div>
       <h1>${esc(r.title)}</h1>
       <span class="tag pink">${esc(r.tag)}</span>
-      <ul class="rules">${r.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      <div class="intro-body"><div class="intro-explainer" id="intro-explainer"></div>
+      <ul class="rules">${r.rules.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
     </div>${planStrip()}`;
   }
 

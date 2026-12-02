@@ -513,8 +513,7 @@
   }
 
   // Setter forklaringen inn i et element. Returnerer false hvis spillet ikke har noen.
-  function mount(container, game) {
-    if (!SCRIPTS[game.id]) return false;
+  function create(game) {
     const root = document.createElement("div");
     root.className = "ex";
     const scenes = build(game);
@@ -546,13 +545,33 @@
       }
       if (p.playing) pause(p); else play(p);
     });
+    return root;
+  }
+
+  function mount(container, game) {
+    if (!SCRIPTS[game.id]) return false;
     container.innerHTML = "";
-    container.appendChild(root);
+    container.appendChild(create(game));
     return true;
+  }
+
+  // Til introsiden før et spill: siden tegnes på nytt hele tiden, så forklaringen lages én gang
+  // og flyttes inn i plassholderen igjen hvis den har blitt byttet ut (avspillingen fortsetter).
+  let attached = null; // { id, root }
+  function attach(slot, game) {
+    if (!slot || !game || !SCRIPTS[game.id]) return;
+    if (!attached || attached.id !== game.id) {
+      stop();
+      attached = { id: game.id, root: create(game) };
+    }
+    if (attached.root.parentNode !== slot) {
+      slot.innerHTML = "";
+      slot.appendChild(attached.root);
+    }
   }
 
   function script(game) { return SCRIPTS[game.id]; }
 
   // texts brukes av tools/lag-stemmer.js for å finne alt som skal leses inn.
-  GS.explainer = { mount, stop, has: id => !!SCRIPTS[id], ids: () => Object.keys(SCRIPTS), texts: game => build(game).map(s => s.say) };
+  GS.explainer = { mount, attach, stop, has: id => !!SCRIPTS[id], ids: () => Object.keys(SCRIPTS), texts: game => build(game).map(s => s.say) };
 })();

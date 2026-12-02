@@ -424,12 +424,17 @@
 
   // ---------- Tegning ----------
 
+  let lastMainPhase = null;
   function draw() {
     if (!view) return;
     drawToasts();
     drawTop();
     drawOverlay();
     render(els.main, drawMain());
+    // Forklaringsvideoen på introsiden. Stoppes når spillet starter.
+    if (view.phase === "intro" && GS.explainer) GS.explainer.attach(document.getElementById("intro-explainer"), view.round);
+    else if (lastMainPhase === "intro" && GS.explainer) GS.explainer.stop();
+    lastMainPhase = view.phase;
     tegnPaint();
   }
 
@@ -572,6 +577,7 @@
       }
       case "intro":
         return `${roundHeader()}<div class="p-intro"><h1>${esc(view.round.title)}</h1><span class="p-tag">${esc(view.round.tag)}</span>
+          <div class="intro-explainer" id="intro-explainer"></div>
           <ul class="p-rules">${(view.round.rules || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
           <p class="center muted">Starter snart – følg med på hovedskjermen!</p></div>`;
       case "betting": return mainBetting();
